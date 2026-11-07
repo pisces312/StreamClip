@@ -34,6 +34,8 @@ StreamClip（轻剪辑）— Android 视频/音频处理工具，基于 FFmpeg �
 ```
 
 > Termux 使用 JDK 21 回退，构建前需手动临时移走 `gradle/gradle-daemon-jvm.properties`，脚本不会自动处理。当前 `build-termux.sh` 仍检查 `platforms/android-36`，与 `compileSdk 37` 不一致，使用前需先修正。
+>
+> 在 DSH Go（App 内置 proot Ubuntu）上搭建开发环境并构建的完整实录见 [`docs/build-on-dsh-go.md`](docs/build-on-dsh-go.md)：JDK 25 可直装（无需动 daemon-jvm.properties）、platform 目录名为 `android-37.0`、aarch64 aapt2 覆盖、`build-termux.sh` 路径 bug 修复等实测细节。
 
 ### 构建环境（本机 Windows）
 
@@ -374,6 +376,7 @@ $ffm = "D:\dev\ffmpeg\bin\ffmpeg.exe"
 | `native-video-compress-design.md` | Native 压缩路径设计 |
 | `resolution-design.md` | 分辨率处理 |
 | `build-on-termux-ubuntu.md` | 手机本地构建流程 |
+| `build-on-dsh-go.md` | DSH Go（手机 proot Ubuntu）开发环境搭建、编译与构建实录 |
 | `toolchain-upgrade-2026-10-agp94-gradle96-jdk25.md` | AGP 9.4 / Gradle 9.6 / JDK 25 / compileSdk 37 升级记录与取证 |
 | `ffmpeg-kit-migration-plan.md` | ffmpeg-kit 迁移记录 |
 | `ffmpeg-kit-next-research.md` | ffmpeg-kit-next 调研（上游动态、已知 issue、升级决策依据） |
