@@ -22,7 +22,7 @@ BUILD_TYPE="${1:-debug}"
 
 case "$BUILD_TYPE" in debug|release) ;; *) echo "Usage: $0 [debug|release]"; exit 1 ;; esac
 
-PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 APP_DIR="$PROJECT_DIR/app"
 
 # 环境
