@@ -1,7 +1,7 @@
 # 在 DSH Go（手机 proot Ubuntu）上编译 StreamClip
 
 > 适用场景：不装 Termux，直接在 DSH Go 手机 App 自带的 Ubuntu 24.04（proot、免 Root、aarch64）环境里搭建开发环境、编译、构建 APK，全程不出手机。
-> 与 `build-on-termux-ubuntu.md` 互补：SDK 做法相通，但本文记录 2026-11-07 的实测过程，多了 JDK 25 直装、SDK Minor 版本目录命名等新情况和几个坑。
+> 与 [Termux 构建](build-on-termux-ubuntu.md)互补：SDK 做法相通，但本文记录 2026-11-07 的实测过程，多了 JDK 25 直装、SDK Minor 版本目录命名等新情况和几个坑。
 >
 > 实测环境：DSH Go 内置 Ubuntu 24.04 (noble) aarch64 · AGP 9.4.0 · Gradle 9.6.1 · compileSdk 37 · JDK 25
 
@@ -35,8 +35,7 @@ dpkg --configure -a
 ### 关于 JDK 版本
 
 - **JDK 25 已进入 Ubuntu 24.04 源**（`openjdk-25-jdk-headless` 25.0.4.1），直接装即可。
-  因此**不需要**像 `build-on-termux-ubuntu.md` 第 6 节说的临时移走
-  `gradle/gradle-daemon-jvm.properties`：`JAVA_HOME` 指向 JDK 25 就满足 `toolchainVersion=25`。
+  `JAVA_HOME` 指向 JDK 25 即可满足 `gradle/gradle-daemon-jvm.properties` 的 `toolchainVersion=25`。
 - `android-sdk` 包自带的 build-tools 只有 29.0.3，且 `29.0.3` 是指向 `debian` 的符号链接，
   后面复制时要用 `cp -rL` 否则拷过去是悬空链接。
 

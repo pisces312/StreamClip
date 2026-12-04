@@ -1,181 +1,35 @@
-# 音频编辑器 (Audio Editor)
+# 音频编辑器
 
-> 在 StreamClip 中新增的音频编辑功能，支持波形可视化、裁剪、预览播放、多格式导出。
+`AudioEditorFragment` 负责选文件和选择加载模式，`AudioEditorActivity` 持有播放、选区、撤销和导出状态。录音入口目前是占位。
 
-## 功能概览
+## 解码、波形与播放
 
-| 功能 | 说明 |
-|------|------|
-| 文件选择 | 系统文件选择器，支持 content:// URI |
-| 全格式解码 | MP3/FLAC/WAV/AAC/OGG/Opus/AMR/3GP/M4A |
-| 波形可视化 | 多级缩放（8级）、拖拽浏览、选区标记 |
-| 选区裁剪 | 拖动起点/终点设置裁剪范围 |
-| 预览播放 | AudioTrack 流式播放，选区循环，seekTo 跳转 |
-| 多格式导出 | MP3/FLAC/WAV，通过 FFmpeg 编码 |
-| 淡入淡出 | afade filter，0~5 秒可调 |
-| 录音 | （占位，后续实现） |
+| 模式 | 当前路径 |
+| --- | --- |
+| A | 流式模式占位，运行时回退到 C |
+| B | `FastWaveformLoader` 先抽样生成近似波形，随后完成 PCM 解码 |
+| C | `AudioDecoder` 通过 MediaExtractor / MediaCodec 解码，`WaveformProcessor` 从 PCM 生成波形 |
+| D | `FFmpegWaveformLoader` 先用 FFmpeg 算波形，随后解码完整 PCM |
 
-## 架构设计
+播放和剪辑使用完整的 16-bit PCM，B/D 的预览可以先显示，PCM 就绪后才能播放。`AudioPlayer` 用 `AudioTrack` 和播放线程输出，`WaveformView` 管理波形绘制和缩放。Activity 将选区像素换算为播放与导出的时间范围。
 
-### 技术选型
+## 选区与编辑
 
-- **解码**：Android 原生 MediaExtractor + MediaCodec，无需第三方库
-- **编码**：复用 StreamClip 已有的 ffmpeg-kit-8.1.aar (arm64-v8a)
-- **播放**：AudioTrack 流式播放
-- **波形**：参考 Ringdroid 算法，Kotlin 重写
+| 操作 | 当前行为 |
+| --- | --- |
+| 加载或全选 | 选中整段音频，光标位于开头 |
+| 播放及暂停 | 有有效选区时每次点播放从选区起点开始，无有效选区时从光标播到末尾。暂停停在当前光标，轮询到终点后界面回到选区起点或开头 |
+| 波形触摸 | 播放中触摸会提示先暂停。暂停后可拖出选区、拖动边界，或点击选区内定位光标并保留选区，长按选区可打开编辑菜单 |
+| 删除或仅保留选区 | Activity 修改 PCM 并重建波形。删/留按钮始终显示，仅在选区有效时启用。撤销当前只恢复范围和选区坐标，未保存或恢复已剪掉的 PCM |
+| 视图操作 | 支持缩放、适应屏幕、滚动。验证操作前后光标和选区依旧对应预期时间 |
 
-### 数据流
+当前 `startPlayback()` 有选区时重新从选区起点播，早期场景表里“暂停后从光标继续”的条目属于原设计。修改播放范围时一并核对 `AudioPlayer` 和 Activity 的终点轮询。
 
-```
-音频文件 → AudioDecoder → PCM (ShortBuffer)
-                              ├→ WaveformProcessor → WaveformView (显示)
-                              ├→ AudioPlayer (播放)
-                              └→ AudioEncoder → FFmpeg → 导出文件
-```
+## 导出
 
-## 核心文件
+1. `OpenDocumentTree` 获取目标目录，尝试持久化 URI 授权，并记住上次目录。无法复用目录时重新弹出选择器。
+2. 有有效选区时导出选区，否则导出当前音频范围。`AudioEncoder` 把该段 PCM 写成临时 WAV，然后走 `FFmpegService.executeTrackedSync()`。编码会话启动时传入会话句柄供取消。
+3. 编码成功后将缓存文件复制到 SAF 目标。编码失败或发生异常时清理临时输出和已创建的目标文档。
+4. 支持 MP3、FLAC、M4A/AAC、WAV 和 Opus。Opus 使用 AAR 内置的实验编码器，命令保留 `-strict -2` 和 48 kHz 重采样。
 
-### 源码 (`app/src/main/java/com/pisces312/streamclip/`)
-
-| 文件 | 职责 |
-|------|------|
-| `audio/AudioDecoder.kt` | MediaExtractor + MediaCodec 解码为 PCM |
-| `audio/AudioEncoder.kt` | FFmpeg 编码 PCM → MP3/FLAC/WAV/M4A/Opus |
-| `audio/AudioPlayer.kt` | AudioTrack 流式播放，选区回放 |
-| `audio/WaveformProcessor.kt` | 多级缩放波形数据计算 |
-| `audio/WaveformView.kt` | Canvas 波形绘制（缩放/拖拽/选区/播放线） |
-| `ui/AudioEditorActivity.kt` | 编辑器主界面 Activity |
-| `fragment/AudioEditorFragment.kt` | Tab 入口 Fragment |
-
-### 资源文件
-
-| 文件 | 说明 |
-|------|------|
-| `res/layout/fragment_audio_editor.xml` | Tab 入口页布局 |
-| `res/layout/activity_audio_editor.xml` | 编辑器主布局 |
-| `res/drawable/ic_audio_wave.xml` | Tab 图标 |
-| `res/drawable/ic_audio.xml` | 选择音频按钮图标 |
-| `res/drawable/ic_mic.xml` | 录音按钮图标 |
-| `res/drawable/ic_back.xml` | 返回箭头 |
-| `res/drawable/ic_pause.xml` | 暂停按钮 |
-| `res/drawable/ic_rewind.xml` | 快退按钮 |
-| `res/drawable/ic_ffwd.xml` | 快进按钮 |
-| `res/drawable/ic_zoom_in.xml` | 放大按钮 |
-| `res/drawable/ic_zoom_out.xml` | 缩小按钮 |
-
-### Tab 接入点
-
-集成到 StreamClip 需修改以下文件：
-
-| 文件 | 修改内容 |
-|------|---------|
-| `util/TabOrderManager.kt` | `DEFAULT_ORDER` 和 `TAB_ICONS` 新增 `audio_editor` |
-| `adapter/MainPagerAdapter.kt` | 新增 `AudioEditorFragment` 映射 |
-| `MainActivity.kt` | `getTabText()` 新增 `title_audio_editor` |
-| `ui/TabOrderActivity.kt` | `tabTitles` map 新增 `audio_editor` |
-| `AndroidManifest.xml` | 注册 `AudioEditorActivity` |
-| `res/values/strings.xml` | 新增 `title_audio_editor = "音频编辑"` |
-| `res/values/colors.xml` | 新增波形配色（gray_900 + waveform_*） |
-
-## 关键类详解
-
-### AudioDecoder
-
-```kotlin
-data class DecodedAudio(
-    val samples: ShortBuffer,    // interleaved PCM: {s1c1, s1c2, s2c1, ...}
-    val sampleRate: Int,
-    val channels: Int,
-    val numSamples: Int,         // per channel
-    val avgBitrateKbps: Int,
-    val fileType: String,
-    val fileSize: Int
-)
-
-fun decode(filePath: String, listener: ProgressListener? = null): DecodedAudio
-```
-
-- 使用 `MediaExtractor` 读取容器，`MediaCodec` 异步解码为 PCM 16-bit
-- 解码后数据存入 `ShortBuffer`，供波形计算、播放、编码共用
-- 支持进度回调，可取消
-
-### AudioEncoder
-
-```kotlin
-enum class OutputFormat(val extension: String, val displayName: String) {
-    MP3, FLAC, M4A, WAV, OPUS
-}
-
-data class EncodeConfig(
-    val format: OutputFormat,
-    val bitrate: Int = 192000,
-    val fadeInSec: Float = 0f,
-    val fadeOutSec: Float = 0f
-)
-
-fun encode(samples, sampleRate, channels, numSamples,
-           startTimeSec, endTimeSec, outputPath, config): EncodeResult
-```
-
-- 工作流：选区 PCM → 临时 WAV → FFmpeg 转码 → 目标格式
-- 淡入淡出通过 FFmpeg `afade` filter 实现
-- MP3 用 `libmp3lame`，FLAC 用 `flac`，WAV 用 `pcm_s16le`
-
-### WaveformView
-
-- 5 级缩放，每级将采样数减半（类似 Ringdroid）
-- Canvas 绘制波形竖线，选区高亮
-- 支持触摸拖动选区边界、fling 滚动
-- 播放位置实时更新（50ms 间隔）
-
-### AudioPlayer
-
-- `AudioTrack` MODE_STREAM 流式播放
-- 支持选区播放范围 (`setPlaybackRange`)
-- `seekTo` 跳转后自动续播/暂停
-- 播放完成回调
-
-## Android 格式支持参考
-
-### 解码（MediaCodec）
-
-| 格式 | 编码器 | Android 支持 |
-|------|--------|-------------|
-| MP3 | mp3 | API 1+ |
-| FLAC | flac | API 14+ |
-| WAV/PCM | pcm | API 1+ |
-| AAC/LC | aac | API 1+ |
-| OGG/Vorbis | vorbis | API 5+ |
-| Opus | opus | API 21+ |
-| AMR-NB/WB | amr | API 1+ |
-| xHE-AAC | usac | API 33+ |
-
-### 编码（通过 FFmpeg）
-
-| 格式 | 编码器 | 说明 |
-|------|--------|------|
-| MP3 | libmp3lame | 需 FFmpeg 编译含 LAME |
-| FLAC | flac | 无损 |
-| WAV | pcm_s16le | 无压缩 |
-| M4A/AAC | aac | Android 原生也可编码 |
-| Opus | libopus | 需 FFmpeg 编译含 Opus |
-
-## 编译修复记录
-
-开发过程中遇到并解决的编译问题：
-
-1. **ShortBuffer 未导入** — AudioDecoder.kt 添加 `java.nio.ShortBuffer` import
-2. **companion object 内嵌套 enum** — AudioDecoder/AudioEncoder 的 `DecodedAudio`/`OutputFormat` 等从 companion object 移到类级别
-3. **ProgressListener lambda 类型不匹配** — 改为 `object : ProgressListener` 显式实现
-4. **isPlaying 属性 vs 函数** — `p.isPlaying` → `p.isPlaying()`
-5. **AndroidManifest 未注册** — 补充 `AudioEditorActivity` 声明
-6. **TabOrderActivity tabTitles 缺失** — 补充 `audio_editor` 映射
-
-## 后续计划
-
-- [ ] 录音功能
-- [ ] 多段拼接
-- [ ] 音量调节
-- [ ] 均衡器
-- [ ] 降噪
-- [ ] 元数据编辑
+设备回归覆盖 B/D 的预览和就绪状态、反向拖选和边界调整、选区播到终点、删/留与撤销、目录复用、44.1 kHz 源转 Opus、导出失败后的目标清理。
