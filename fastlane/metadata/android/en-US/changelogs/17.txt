@@ -1,0 +1,6 @@
+2.3.1
+
+- Metadata page: detect and remove the embedded cover, plus refresh the system thumbnail
+- Fix wrong width/height/codec in the info card for videos with an embedded cover
+- FFmpeg libraries are now fetched from Maven Central instead of being bundled in the repository
+- Native libraries keep their debug symbols, making release builds reproducible

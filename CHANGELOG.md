@@ -1,5 +1,20 @@
 # 轻剪辑 更新日志
 
+## [2.3.1] - 2026-12-05
+
+### 新增
+- **元数据页新增「内嵌封面」检测与移除**：检测视频是否带内嵌封面（`disposition.attached_pic`，即 mov 封装器从 `moov/udta/meta/ilst` 的 `covr` atom 合成的那条视频流），并显示其编码（mjpeg / png 等）。剪映等应用会把封面图烘进文件，优先显示封面的文件管理器会拿它当图标而不是自动抽帧。提供「移除封面并另存」——`-c copy` 重封装时排除该流，其余流原样复制；另提供「刷新系统缩略图」触发系统重新扫描
+
+### 修复
+- **含内嵌封面的视频信息卡显示错误的宽高与编码**：`MediaProbeParser` 取「首个视频流」时没有排除 `attached_pic`，一条 35 KB 的 mjpeg 封面流会遮蔽真实视频轨道，信息卡的分辨率 / 编码 / 帧率 / 像素格式全部变成封面的值。现在封面流单独识别，不再参与首个视频流的选取
+
+### 测试
+- **补齐内嵌封面解析的单元测试**：`MediaProbeParserTest` 新增 3 例——封面流被正确报告为内嵌封面（含 `coverStreamIndex` / `coverCodec`）、封面流不遮蔽真实视频轨道、无封面文件报告为无。单测总数 13 → 16
+
+### 构建
+- **ffmpeg-kit-next 改为从 Maven Central 引入**：`io.github.pisces312:ffmpeg-kit-next:9.0.2`（本项目自编译，FFmpeg n9.0.2 + x264/x265/lame/libiconv，仅 `arm64-v8a`），不再随仓库附带 AAR；`isoparser` / `aspectjrt` 同样改用 Maven 坐标（aspectjrt 由 POM 传递带入 1.8.2）。仓库内不再存在预编译二进制，满足 F-Droid 收录政策
+- **发布构建可复现**：原生库统一保留调试符号（`packaging.jniLibs.keepDebugSymbols`），使产物不再依赖本机是否安装 NDK；release 不再写入 `META-INF/version-control-info.textproto`（`vcsInfo.include = false`）；关闭 AGP 依赖元数据签名块（`dependenciesInfo`）。三项都是 F-Droid 可复现构建的前提
+
 ## [2.3.0] - 2026-11-01
 
 ### 新增

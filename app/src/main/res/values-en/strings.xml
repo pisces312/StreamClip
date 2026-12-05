@@ -66,6 +66,8 @@
 
     <!-- Donate -->
     <string name="donate_desc">If StreamClip has been helpful, your support keeps development going</string>
+    <string name="donate_afdian_title">Afdian (Recommended)</string>
+    <string name="donate_afdian_desc">Support the project on Afdian to see development updates and the roadmap</string>
     <string name="donate_qrcode_desc">Scan with Alipay or WeChat</string>
 
     <!-- General Settings -->

@@ -54,6 +54,8 @@
     <string name="about_license_not_found">许可证文件未找到</string>
     <string name="title_donate">捐赠</string>
     <string name="donate_desc">如果轻剪辑帮到了你，欢迎打赏支持继续开发</string>
+    <string name="donate_afdian_title">爱发电（推荐）</string>
+    <string name="donate_afdian_desc">在爱发电支持本项目，可查看开发动态与更新计划</string>
     <string name="donate_qrcode_desc">支付宝/微信扫码</string>
     <string name="guide_title">编码设置推荐</string>
     <string name="guide_h264_title">H.264（兼容性最好）</string>

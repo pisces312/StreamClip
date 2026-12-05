@@ -32,6 +32,8 @@ class MainActivity : BaseActivity() {
 
     companion object {
         private const val PERMISSION_REQUEST_CODE = 100
+        // StreamClip 专属作品集（与 fdroiddata recipe 的 Donate 字段保持一致）
+        private const val AFDIAN_URL = "https://afdian.com/album/5b7505a8f06111f18dd0525400c8052f"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -214,6 +216,35 @@ class MainActivity : BaseActivity() {
             setPadding(0, 0, 0, 16)
         }
         layout.addView(donateTitle)
+
+        // === 爱发电（优先展示，与 F-Droid 的 Donate 链接一致）===
+        val afdianTitle = androidx.appcompat.widget.AppCompatTextView(this).apply {
+            text = getString(R.string.donate_afdian_title)
+            textSize = 15f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setPadding(0, 0, 0, 4)
+        }
+        layout.addView(afdianTitle)
+
+        val afdianDesc = androidx.appcompat.widget.AppCompatTextView(this).apply {
+            text = getString(R.string.donate_afdian_desc)
+            textSize = 13f
+            setPadding(0, 0, 0, 4)
+        }
+        layout.addView(afdianDesc)
+
+        val afdianLink = androidx.appcompat.widget.AppCompatTextView(this).apply {
+            text = AFDIAN_URL
+            textSize = 14f
+            setTextIsSelectable(true)
+            setTextColor(androidx.core.content.ContextCompat.getColor(context, com.google.android.material.R.color.design_default_color_primary))
+            paint.isUnderlineText = true
+            setPadding(0, 0, 0, 24)
+            setOnClickListener {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(AFDIAN_URL)))
+            }
+        }
+        layout.addView(afdianLink)
 
         // QR Code images from assets
         val qrContainer = LinearLayout(this).apply {

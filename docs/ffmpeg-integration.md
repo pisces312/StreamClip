@@ -2,7 +2,7 @@
 
 ## 依赖与构建
 
-StreamClip 2.3.0 使用 [ffmpeg-kit-next-9.0.2-arm64.aar](../app/libs/ffmpeg-kit-next-9.0.2-arm64.aar)，内含 FFmpeg n9.0.2，仅提供 `arm64-v8a`。Android API 包名仍为 `com.arthenica.ffmpegkit`。通过 Gradle `files()` 引入 AAR 不会加载传递依赖，[app/build.gradle.kts](../app/build.gradle.kts) 显式添加 `com.arthenica:smart-exception-java:0.2.1`，避免运行时 `NoClassDefFoundError`。
+StreamClip 2.3.1 起从 Maven Central 引入 `io.github.pisces312:ffmpeg-kit-next:9.0.2`（本项目自编译，源码见 [pisces312/ffmpeg-kit-next](https://github.com/pisces312/ffmpeg-kit-next) 的 `pisces/v9.0.2` 分支），内含 FFmpeg n9.0.2，仅提供 `arm64-v8a`。Android API 包名仍为 `com.arthenica.ffmpegkit`。仓库内不再附带 AAR（预编译二进制会被 F-Droid scanner 拒收）；POM 声明的 `com.arthenica:smart-exception-java:0.2.1` 由传递依赖带入，[app/build.gradle.kts](../app/build.gradle.kts) 仍显式声明一份以固定版本。
 
 | 组件 | 当前构建 |
 | --- | --- |
@@ -26,7 +26,7 @@ StreamClip 2.3.0 使用 [ffmpeg-kit-next-9.0.2-arm64.aar](../app/libs/ffmpeg-kit
 
 升级次序为本地 8.1 → 8.1.3 → FFmpegKitNext 9.0.2。迁移到 next 后由上游维护 fftools 的适配。next 为会话隔离部分 fftools 状态，并在 worker 线程间传递上下文，设备上仍需回归实际并发和取消流程。
 
-[旧版 8.1.3 AAR](../app/libs/ffmpeg-kit-8.1.3.aar) 保留作对照或应急回退。回退时切换 `files()` 路径并移除 next 新增的 smart-exception 依赖，同时核对开源组件清单与构建记录。切换 AAR 后，在 arm64 设备上核对：
+回退到旧版 8.1.3 时需要自行准备 AAR（仓库内已不再保留任何预编译二进制）：放到 `app/libs/` 后把依赖改回 `files("libs/ffmpeg-kit-8.1.3.aar")` 并移除 next 新增的 smart-exception 依赖，同时核对开源组件清单与构建记录。切换 AAR 后，在 arm64 设备上核对：
 
 - FFmpeg / FFprobe 命令可运行，连续两次压缩稳定，批量与单项并行时取消指定任务。
 - 快速裁剪、concat 合并、音频提取、软件编码和 MediaCodec 编码，检查时长、时间戳、关键帧和播放。
