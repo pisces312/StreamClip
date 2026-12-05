@@ -5,7 +5,7 @@
 StreamClip（轻剪辑）是基于 FFmpeg 的 Android 音视频工具，支持无损裁剪与合并、音频提取与编辑、视频压缩、自定义 FFmpeg/FFprobe 命令和元数据查看与编辑。
 
 - 单 Kotlin 模块 `:app`，包名 `com.pisces312.streamclip`，debug 包名追加 `.debug`。当前版本为 2.3.0（versionCode 16），以后以 [app/build.gradle.kts](app/build.gradle.kts) 为准。
-- 无 product flavor。主路径用自编译的 ffmpeg-kit-next 9.0.2 AAR，只含 `arm64-v8a`，Gradle 未配置 ABI 过滤或拆包。AAR 重建、依赖和回退见 [FFmpeg 集成](docs/ffmpeg-integration.md)。
+- 无 product flavor。主路径用自编译的 ffmpeg-kit-next 9.0.2，从 Maven Central 坐标 `io.github.pisces312:ffmpeg-kit-next:9.0.2` 引入，只含 `arm64-v8a`，Gradle 未配置 ABI 过滤或拆包。仓库内不含任何预编译二进制。依赖、回退和可复现构建约束见 [FFmpeg 集成](docs/ffmpeg-integration.md)。
 - 主界面是 `MainActivity` + Fragment，使用 ViewPager2、TabLayout 和 View Binding。Fragment 直接持有 UI 状态，异步操作优先用协程。Service / Manager 的进程级单例用 Kotlin `object`。
 
 ## 构建与回归测试

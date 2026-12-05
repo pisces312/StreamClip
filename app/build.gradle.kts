@@ -10,8 +10,8 @@ android {
         applicationId = "com.pisces312.streamclip"
         minSdk = 26
         targetSdk = 37
-        versionCode = 16
-        versionName = "2.3.0"
+        versionCode = 17
+        versionName = "2.3.1"
     }
 
     buildTypes {
@@ -25,6 +25,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            // Keep the git commit hash out of META-INF/version-control-info.textproto so the
+            // release APK is a pure function of the source tree (F-Droid reproducible builds).
+            vcsInfo.include = false
         }
     }
 
@@ -43,6 +46,23 @@ android {
     buildFeatures {
         viewBinding = true
         buildConfig = true
+    }
+
+    // F-Droid scanner rejects APKs carrying the AGP "Dependency metadata" signing
+    // block (0x504B4453) for newly added apps, so keep it out of both outputs.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
+    // Reproducible builds: the F-Droid buildserver image has no NDK, so AGP cannot strip
+    // native libs there ("Unable to strip ... packaging them as they are") while local
+    // builds with an NDK do strip them. Keep debug symbols for every .so so the packaged
+    // libs are identical regardless of whether an NDK is installed.
+    packaging {
+        jniLibs {
+            keepDebugSymbols += "**/*.so"
+        }
     }
 
     testOptions {
@@ -64,10 +84,9 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.10.0")
     
     // FFmpeg Kit Next 9.0.2 (自编译 ffmpeg-kit-next fork，FFmpeg n9.0.2 + x264/x265/lame3.100/libiconv + MediaCodec)
-    // 回退：改回 files("libs/ffmpeg-kit-8.1.3.aar") 并删除下一行 smart-exception 依赖
-    implementation(files("libs/ffmpeg-kit-next-9.0.2-arm64.aar"))
-    // next AAR 为 Kotlin 实现，POM 声明 api smart-exception-java:0.2.1；files() 不传递依赖，需显式声明，
-    // 否则运行期抛 NoClassDefFoundError（见 ffmpeg-kit-next docs/android-aar-build-plan-v9.0.2.md §6.2）
+    // 从 Maven Central 引入：仓库内自带预编译二进制会被 F-Droid scanner 拒收。
+    // AAR 为 Kotlin 实现，POM 声明 api smart-exception-java:0.2.1，由传递依赖带入。
+    implementation("io.github.pisces312:ffmpeg-kit-next:9.0.2")
     implementation("com.arthenica:smart-exception-java:0.2.1")
 
     // Media3 for video preview
@@ -79,8 +98,9 @@ dependencies {
     implementation("androidx.documentfile:documentfile:1.0.1")
 
     // VideoCompressor native dependencies
-    implementation(files("libs/isoparser-1.0.6.jar"))
-    implementation(files("libs/aspectjrt-1.7.3.jar"))
+    // isoparser 的 POM 声明 compile 依赖 org.aspectj:aspectjrt:1.8.2，由传递依赖带入，
+    // 不再自带 libs/ 下的 jar（仓库内预编译 jar 会被 F-Droid scanner 拒收）。
+    implementation("com.googlecode.mp4parser:isoparser:1.0.6")
 
     // Host JVM regression tests (see app/src/test/.../Mp4RotationUtilsTest.kt)
     testImplementation("junit:junit:4.13.2")

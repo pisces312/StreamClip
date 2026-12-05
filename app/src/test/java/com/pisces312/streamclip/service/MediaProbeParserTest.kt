@@ -213,6 +213,60 @@ class MediaProbeParserTest {
         assertTrue(info.mdtaTags.isEmpty())
     }
 
+    // --- embedded cover ---
+
+    @Test
+    fun attached_pic_stream_is_reported_as_embedded_cover() {
+        // Captured from `ffprobe` on a file re-muxed with a cover (`-disposition:v:1 attached_pic`):
+        // mov demuxers expose the `covr` atom as an mjpeg video stream flagged attached_pic.
+        val info = parse(COVER_STREAM_JSON)!!
+
+        assertTrue(info.hasEmbeddedCover)
+        assertEquals(2, info.coverStreamIndex)
+        assertEquals("mjpeg", info.coverCodec)
+    }
+
+    @Test
+    fun cover_stream_never_shadows_the_real_video_track() {
+        // The cover is a 1-frame 35 KB mjpeg; width/height/codec of the info card must come
+        // from the real track even when the cover stream is listed first.
+        val info = parse(
+            """
+            {"streams":[
+              {"index":0,"codec_type":"video","codec_name":"mjpeg","width":160,"height":90,
+               "disposition":{"default":0,"attached_pic":1}},
+              {"index":1,"codec_type":"video","codec_name":"h264","width":1280,"height":720,
+               "disposition":{"default":1,"attached_pic":0}}
+            ]}
+            """.trimIndent()
+        )!!
+
+        assertEquals("h264", info.videoCodec)
+        assertEquals(1280, info.width)
+        assertEquals(0, info.coverStreamIndex)
+        assertEquals("mjpeg", info.coverCodec)
+    }
+
+    @Test
+    fun file_without_cover_reports_none() {
+        // No attached_pic stream (e.g. plain camera/Douyin recordings): the removal button must
+        // stay hidden, not attempt to drop a random stream.
+        val info = parse(
+            """
+            {"streams":[
+              {"index":0,"codec_type":"audio","codec_name":"aac"},
+              {"index":1,"codec_type":"video","codec_name":"h264","width":720,"height":1280,
+               "disposition":{"default":1,"attached_pic":0}}
+            ]}
+            """.trimIndent()
+        )!!
+
+        assertTrue(!info.hasEmbeddedCover)
+        assertEquals(-1, info.coverStreamIndex)
+        assertEquals("", info.coverCodec)
+        assertEquals("h264", info.videoCodec)
+    }
+
     private fun parse(json: String, path: String = "/nonexistent.mp4") =
         MediaProbeParser.parse(path, json)
 
@@ -250,6 +304,52 @@ class MediaProbeParserTest {
                         "com.honor.lens.model": "back_main",
                         "com.honor.product.model": "BKQ-AN80"
                     }
+                }
+            }
+        """.trimIndent()
+
+        /**
+         * Captured from `ffprobe -show_streams` on a real MP4 carrying an embedded cover
+         * (h264 + aac plus a `-disposition attached_pic` mjpeg stream), trimmed to the read
+         * fields. The `disposition` object is the only place ffprobe flags the cover.
+         */
+        val COVER_STREAM_JSON = """
+            {
+                "streams": [
+                    {
+                        "index": 0,
+                        "codec_name": "aac",
+                        "codec_type": "audio",
+                        "sample_rate": 44100,
+                        "channel_layout": "stereo"
+                    },
+                    {
+                        "index": 1,
+                        "codec_name": "h264",
+                        "codec_type": "video",
+                        "width": 720,
+                        "height": 1280,
+                        "r_frame_rate": "30/1",
+                        "disposition": {
+                            "default": 1,
+                            "attached_pic": 0
+                        }
+                    },
+                    {
+                        "index": 2,
+                        "codec_name": "mjpeg",
+                        "codec_type": "video",
+                        "width": 720,
+                        "height": 1280,
+                        "disposition": {
+                            "default": 0,
+                            "attached_pic": 1
+                        }
+                    }
+                ],
+                "format": {
+                    "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+                    "duration": "6.011995"
                 }
             }
         """.trimIndent()

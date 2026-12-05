@@ -19,8 +19,22 @@ data class MediaInfo(
      * and lens data (`com.honor.lens.model`, `com.apple.quicktime.model`, ...). Parsed from the
      * container instead of ffprobe's format tags so every key is listed.
      */
-    val mdtaTags: Map<String, String> = emptyMap()
+    val mdtaTags: Map<String, String> = emptyMap(),
+
+    /**
+     * Absolute input stream index of the embedded cover (`disposition.attached_pic == 1`, the
+     * stream mov/mkv demuxers synthesise from the `covr` atom / attached picture). -1 = none.
+     *
+     * This is the thumbnail image apps like CapCut bake into the file; file managers that honour
+     * it show the cover instead of a generated frame. Removal works by excluding this stream
+     * on a `-c copy` remux.
+     */
+    val coverStreamIndex: Int = -1,
+
+    /** Codec of the cover stream ("mjpeg", "png", ...); empty when there is no cover. */
+    val coverCodec: String = ""
 ) {
+    val hasEmbeddedCover: Boolean get() = coverStreamIndex >= 0
     /** Duration in seconds, -1.0 if unknown */
     val durationSec: Double get() = if (durationMs >= 0) durationMs / 1000.0 else -1.0
 

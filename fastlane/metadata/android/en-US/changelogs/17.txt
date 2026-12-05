@@ -1,0 +1,5 @@
+2.3.1
+
+- FFmpeg libraries are now fetched from Maven Central instead of being bundled in the repository
+- Native libraries keep their debug symbols, making release builds reproducible
+- No functional changes

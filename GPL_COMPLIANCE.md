@@ -46,8 +46,8 @@ the Free Software Foundation, either version 3 of the License, or
 | AndroidX DocumentFile | 1.0.1 | Apache-2.0 | `androidx.documentfile:documentfile` |
 | Material Components | 1.13.0 | Apache-2.0 | `com.google.android.material:material` |
 | AndroidX Media3 | 1.6.1 | Apache-2.0 | `androidx.media3:media3-exoplayer`、`media3-ui`、`media3-common` |
-| MP4Parser (isoparser) | 1.0.6 | Apache-2.0 | `libs/isoparser-1.0.6.jar` |
-| AspectJ Runtime | 1.7.3 | EPL-1.0 | `libs/aspectjrt-1.7.3.jar` |
+| MP4Parser (isoparser) | 1.0.6 | Apache-2.0 | `com.googlecode.mp4parser:isoparser` |
+| AspectJ Runtime | 1.8.2 | EPL-1.0 | `org.aspectj:aspectjrt`（isoparser POM 传递依赖） |
 | Desugar JDK Libs | 2.1.4 | GPL-2.0 (Classpath Exception) | `com.android.tools:desugar_jdk_libs` |
 
 > 完整许可证文本已随 APK 打包在 `res/raw/license_*.txt`，可在 App 内「关于 → 开源许可」逐条查看。

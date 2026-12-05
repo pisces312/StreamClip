@@ -1,5 +1,11 @@
 # 轻剪辑 更新日志
 
+## [2.3.1] - 2026-12-05
+
+### 构建
+- **ffmpeg-kit-next 改为从 Maven Central 引入**：`io.github.pisces312:ffmpeg-kit-next:9.0.2`（本项目自编译，FFmpeg n9.0.2 + x264/x265/lame/libiconv，仅 `arm64-v8a`），不再随仓库附带 AAR；`isoparser` / `aspectjrt` 同样改用 Maven 坐标（aspectjrt 由 POM 传递带入 1.8.2）。仓库内不再存在预编译二进制，满足 F-Droid 收录政策
+- **发布构建可复现**：原生库统一保留调试符号（`packaging.jniLibs.keepDebugSymbols`），使产物不再依赖本机是否安装 NDK；release 不再写入 `META-INF/version-control-info.textproto`（`vcsInfo.include = false`）；关闭 AGP 依赖元数据签名块（`dependenciesInfo`）。三项都是 F-Droid 可复现构建的前提
+
 ## [2.3.0] - 2026-11-01
 
 ### 新增

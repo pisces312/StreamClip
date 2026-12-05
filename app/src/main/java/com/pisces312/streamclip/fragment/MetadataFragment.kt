@@ -1,6 +1,5 @@
 package com.pisces312.streamclip.fragment
 
-import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -14,6 +13,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.pisces312.streamclip.R
 import com.pisces312.streamclip.databinding.FragmentMetadataBinding
+import com.pisces312.streamclip.model.MediaInfo
 import com.pisces312.streamclip.model.VideoMetadata
 import com.pisces312.streamclip.service.MetadataService
 import com.pisces312.streamclip.util.FileUtils
@@ -22,6 +22,7 @@ import com.pisces312.streamclip.util.SettingsManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 
 class MetadataFragment : Fragment() {
 
@@ -29,6 +30,7 @@ class MetadataFragment : Fragment() {
     private val binding get() = _binding!!
 
     private var originalMetadata: VideoMetadata = VideoMetadata()
+    private var mediaInfo: MediaInfo? = null
     private var videoPath: String? = null
 
     private val videoPicker = registerForActivityResult(
@@ -54,6 +56,9 @@ class MetadataFragment : Fragment() {
 
         binding.btnSave.setOnClickListener { saveMetadata() }
         binding.btnReset.setOnClickListener { resetFields() }
+
+        binding.btnRemoveCover.setOnClickListener { removeCover() }
+        binding.btnRefreshThumbnail.setOnClickListener { refreshThumbnail() }
 
         setupFieldListeners()
 
@@ -94,14 +99,17 @@ class MetadataFragment : Fragment() {
 
         setLoading(true)
         val job = viewLifecycleOwner.lifecycleScope.launch {
-            val result = MetadataService.readMetadata(path)
+            val result = MetadataService.readMediaInfo(path)
             withContext(Dispatchers.Main) {
                 if (_binding == null) return@withContext
                 setLoading(false)
                 if (result.success && result.data != null) {
-                    originalMetadata = result.data
-                    populateFields(result.data)
+                    val info = result.data
+                    mediaInfo = info
+                    originalMetadata = info.toVideoMetadata()
+                    populateFields(originalMetadata)
                     updateSaveButton()
+                    updateCoverSection(info)
                 } else {
                     Toast.makeText(
                         requireContext(),
@@ -157,8 +165,70 @@ class MetadataFragment : Fragment() {
         binding.btnReset.isEnabled = hasChanges
     }
 
+    private fun updateCoverSection(info: MediaInfo) {
+        if (info.hasEmbeddedCover) {
+            binding.tvCoverStatus.text =
+                getString(R.string.metadata_cover_present, info.coverCodec.ifEmpty { "cover" })
+            binding.btnRemoveCover.isEnabled = true
+        } else {
+            binding.tvCoverStatus.text = getString(R.string.metadata_cover_absent)
+            binding.btnRemoveCover.isEnabled = false
+        }
+        binding.btnRefreshThumbnail.isEnabled = true
+    }
+
     private fun resetFields() {
         populateFields(originalMetadata)
+    }
+
+    private fun removeCover() {
+        val path = videoPath
+        val info = mediaInfo
+        if (path == null || info == null || !info.hasEmbeddedCover) {
+            Toast.makeText(requireContext(), R.string.please_select_video, Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val outputPath = MetadataService.generateOutputPath(path, "_nocover")
+
+        setLoading(true)
+        if (SettingsManager.isKeepScreenOn(requireContext())) {
+            requireActivity().window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            val result = MetadataService.removeCover(path, outputPath, info.coverStreamIndex)
+            withContext(Dispatchers.Main) {
+                if (_binding == null) return@withContext
+                setLoading(false)
+                requireActivity().window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+
+                if (result.success) {
+                    FileUtils.scanFile(requireContext(), File(outputPath))
+                    Toast.makeText(
+                        requireContext(),
+                        getString(R.string.metadata_remove_cover_success, outputPath),
+                        Toast.LENGTH_LONG
+                    ).show()
+                } else {
+                    Toast.makeText(
+                        requireContext(),
+                        getString(R.string.metadata_remove_cover_failed, result.error),
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+        }
+    }
+
+    private fun refreshThumbnail() {
+        val path = videoPath ?: return
+        FileUtils.scanFile(requireContext(), File(path))
+        Toast.makeText(
+            requireContext(),
+            R.string.metadata_refresh_thumbnail_done,
+            Toast.LENGTH_SHORT
+        ).show()
     }
 
     private fun saveMetadata() {
@@ -189,6 +259,7 @@ class MetadataFragment : Fragment() {
                 requireActivity().window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
                 if (result.success) {
+                    FileUtils.scanFile(requireContext(), File(outputPath))
                     Toast.makeText(
                         requireContext(),
                         getString(R.string.metadata_save_success, outputPath),
@@ -214,6 +285,12 @@ class MetadataFragment : Fragment() {
         binding.tvStatus.text = if (loading) getString(R.string.processing) else ""
         binding.btnSave.isEnabled = false
         binding.btnReset.isEnabled = false
+        binding.btnRemoveCover.isEnabled = false
+        binding.btnRefreshThumbnail.isEnabled = false
+        if (!loading) {
+            updateSaveButton()
+            mediaInfo?.let { updateCoverSection(it) }
+        }
     }
 
     override fun onDestroyView() {

@@ -27,7 +27,7 @@ case "$BUILD_TYPE" in
     *) echo "Usage: $0 [debug|release] [arm64] [--no-minify]"; exit 1 ;;
 esac
 
-PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 APP_DIR="$PROJECT_DIR/app"
 BUILD_TOOLS="D:/dev/android_sdk/build-tools/36.0.0"
 KEYSTORE="D:/my-projects/my-backup/backup-settings/my-android-release.keystore"
@@ -90,10 +90,11 @@ if [[ ! -f "$UNSIGNED_APK" ]]; then
 fi
 
 # Sign or copy
+mkdir -p "$PROJECT_DIR/releases"
 SIGNED_APK=""
 if [[ "$BUILD_TYPE" == "release" ]]; then
     ALIGNED_APK="$BUILD_DIR/app-release-aligned.apk"
-    SIGNED_APK="$PROJECT_DIR/StreamClip-${VERSION}-${ABI}-signed.apk"
+    SIGNED_APK="$PROJECT_DIR/releases/StreamClip-${VERSION}-${ABI}-signed.apk"
 
     echo "=== Aligning ==="
     "$BUILD_TOOLS/zipalign" -f 4 "$UNSIGNED_APK" "$ALIGNED_APK"
@@ -109,7 +110,7 @@ if [[ "$BUILD_TYPE" == "release" ]]; then
 
     rm -f "$ALIGNED_APK"
 else
-    SIGNED_APK="$PROJECT_DIR/StreamClip-${VERSION}-${ABI}-debug.apk"
+    SIGNED_APK="$PROJECT_DIR/releases/StreamClip-${VERSION}-${ABI}-debug.apk"
     cp -f "$UNSIGNED_APK" "$SIGNED_APK"
 fi
 

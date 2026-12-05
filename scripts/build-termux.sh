@@ -79,8 +79,9 @@ fi
 [[ -f "$APK" ]] || { echo "ERROR: APK 没找到: $APK"; ls "$BUILD_DIR" 2>/dev/null || true; exit 1; }
 
 # 输出路径（项目就在 sdcard 上，无需再拷贝）
+mkdir -p "$PROJECT_DIR/releases"
 if [[ "$BUILD_TYPE" == "release" ]]; then
-    OUT="$PROJECT_DIR/StreamClip-v${VERSION}-release-signed.apk"
+    OUT="$PROJECT_DIR/releases/StreamClip-v${VERSION}-release-signed.apk"
     ALIGNED="$BUILD_DIR/app-aligned.apk"
 
     echo "=== Aligning ==="
@@ -97,7 +98,7 @@ if [[ "$BUILD_TYPE" == "release" ]]; then
 
     rm -f "$ALIGNED"
 else
-    OUT="$PROJECT_DIR/StreamClip-v${VERSION}-${BUILD_TYPE}.apk"
+    OUT="$PROJECT_DIR/releases/StreamClip-v${VERSION}-${BUILD_TYPE}.apk"
     cp -f "$APK" "$OUT"
 fi
 

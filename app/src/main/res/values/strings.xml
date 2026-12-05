@@ -54,6 +54,8 @@
     <string name="about_license_not_found">许可证文件未找到</string>
     <string name="title_donate">捐赠</string>
     <string name="donate_desc">如果轻剪辑帮到了你，欢迎打赏支持继续开发</string>
+    <string name="donate_afdian_title">爱发电（推荐）</string>
+    <string name="donate_afdian_desc">在爱发电支持本项目，可查看开发动态与更新计划</string>
     <string name="donate_qrcode_desc">支付宝/微信扫码</string>
     <string name="guide_title">编码设置推荐</string>
     <string name="guide_h264_title">H.264（兼容性最好）</string>
@@ -220,6 +222,14 @@
     <string name="metadata_no_changes">没有修改</string>
     <string name="metadata_save_success">已保存: %s</string>
     <string name="metadata_save_failed">保存失败: %s</string>
+    <string name="metadata_cover_section">内嵌封面</string>
+    <string name="metadata_cover_present">此视频含内嵌封面（%s），部分文件管理器会优先显示它</string>
+    <string name="metadata_cover_absent">无内嵌封面。文件管理器图标由系统从视频帧自动生成，无法通过修改文件去除</string>
+    <string name="metadata_remove_cover">移除封面并另存</string>
+    <string name="metadata_remove_cover_success">封面已移除，另存为: %s</string>
+    <string name="metadata_remove_cover_failed">移除封面失败: %s</string>
+    <string name="metadata_refresh_thumbnail">刷新系统缩略图</string>
+    <string name="metadata_refresh_thumbnail_done">已请求系统重新扫描，稍后图标将更新</string>
 
     <!-- Video Info Cards -->
     <string name="original_video_info">输入视频信息</string>

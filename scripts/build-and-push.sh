@@ -13,7 +13,7 @@
 
 set -e
 
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 
 # 解析参数：提取 -d <device>，其余透传给 build.sh
 DEVICE=""
@@ -38,7 +38,7 @@ echo "=== Step 1: Building ==="
 "$SCRIPT_DIR/build.sh" "${BUILD_ARGS[@]}"
 
 # 2. 查找刚生成的 APK
-APK=$(ls -t "$SCRIPT_DIR"/StreamClip-*.apk 2>/dev/null | head -1)
+APK=$(ls -t "$SCRIPT_DIR"/releases/StreamClip-*.apk 2>/dev/null | head -1)
 if [[ -z "$APK" ]]; then
     echo "ERROR: No APK found after build"
     exit 1
