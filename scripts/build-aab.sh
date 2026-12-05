@@ -13,7 +13,7 @@ for arg in "$@"; do
     esac
 done
 
-PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 APP_DIR="$PROJECT_DIR/app"
 
 VERSION=$(grep 'versionName' "$APP_DIR/build.gradle.kts" | head -1 | sed 's/.*versionName *= *"\([^"]*\)".*/\1/')
@@ -38,7 +38,8 @@ if [[ ! -f "$AAB" ]]; then
     exit 1
 fi
 
-OUTPUT="$PROJECT_DIR/StreamClip-${VERSION}.aab"
+mkdir -p "$PROJECT_DIR/releases"
+OUTPUT="$PROJECT_DIR/releases/StreamClip-${VERSION}.aab"
 cp "$AAB" "$OUTPUT"
 
 SIZE=$(du -h "$OUTPUT" | cut -f1)
