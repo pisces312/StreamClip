@@ -1,0 +1,5 @@
+# 进 APK 的资源必须以 LF 存储并检出，否则 Windows 与 Linux 的构建产物字节不一致
+# （F-Droid 可复现构建：res/raw 与 assets 是原样复制进 APK 的，不经 aapt2 编译）。
+# text=auto 让 Git 自行识别二进制文件，避免对 png / 字体等资源做行尾转换。
+app/src/main/res/raw/** text=auto eol=lf
+app/src/main/assets/** text=auto eol=lf

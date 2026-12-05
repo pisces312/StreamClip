@@ -29,7 +29,10 @@ esac
 
 PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 APP_DIR="$PROJECT_DIR/app"
-BUILD_TOOLS="D:/dev/android_sdk/build-tools/36.0.0"
+# build-tools 34.0.0 on purpose: newer apksigner defaults to v3 signing, and F-Droid's
+# reproducible-build check (apksigcopier) fails to verify a v3 block copied onto the
+# buildserver APK ("CHUNKED_SHA256 digest mismatch"). v1+v2 only keeps RB verifiable.
+BUILD_TOOLS="D:/dev/android_sdk/build-tools/34.0.0"
 KEYSTORE="D:/my-projects/my-backup/backup-settings/my-android-release.keystore"
 KEYSTORE_PASS="${KEY_STORE_PASSWORD:-}"
 KEY_ALIAS="${KEY_ALIAS:-pisces312}"
@@ -105,6 +108,7 @@ if [[ "$BUILD_TYPE" == "release" ]]; then
         --ks-pass "pass:$KEYSTORE_PASS" \
         --ks-key-alias "$KEY_ALIAS" \
         --key-pass "pass:$KEYSTORE_PASS" \
+        --v3-signing-enabled false \
         --out "$SIGNED_APK" \
         "$ALIGNED_APK"
 
