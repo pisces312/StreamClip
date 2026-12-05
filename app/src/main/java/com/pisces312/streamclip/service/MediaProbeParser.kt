@@ -37,25 +37,38 @@ internal object MediaProbeParser {
         val streams = json.optJSONArray("streams") ?: return null
         var videoStream: VideoStreamInfo? = null
         var audioStream: AudioStreamInfo? = null
+        var coverIndex = -1
+        var coverCodec = ""
 
         for (i in 0 until streams.length()) {
             val s = streams.getJSONObject(i)
             when (s.optString("codec_type", "")) {
-                "video" -> if (videoStream == null) {
-                    videoStream = VideoStreamInfo(
-                        width = s.optInt("width", 0),
-                        height = s.optInt("height", 0),
-                        codec = s.optString("codec_name", ""),
-                        frameRate = s.optString("r_frame_rate", ""),
-                        pixelFormat = s.optString("pix_fmt", ""),
-                        bitRate = s.optString("bit_rate", "0").toLongOrNull() ?: 0L,
-                        rotation = readRotation(s),
-                        colorPrimaries = tag(s, "color_primaries"),
-                        colorTransfer = tag(s, "color_transfer"),
-                        // ffprobe's key is `color_space`. Reading `colorspace` compiles and
-                        // silently returns "" — the "色彩空间" row then never renders.
-                        colorSpace = tag(s, "color_space")
-                    )
+                "video" -> {
+                    // The embedded cover arrives as a video stream flagged attached_pic (mov
+                    // demuxers synthesise it from the `covr` atom). It must never become the
+                    // "first video stream" — width/height/codec of a 35 KB mjpeg would otherwise
+                    // shadow the real track in the info card.
+                    if (isAttachedPic(s)) {
+                        if (coverIndex < 0) {
+                            coverIndex = s.optInt("index", -1)
+                            coverCodec = s.optString("codec_name", "")
+                        }
+                    } else if (videoStream == null) {
+                        videoStream = VideoStreamInfo(
+                            width = s.optInt("width", 0),
+                            height = s.optInt("height", 0),
+                            codec = s.optString("codec_name", ""),
+                            frameRate = s.optString("r_frame_rate", ""),
+                            pixelFormat = s.optString("pix_fmt", ""),
+                            bitRate = s.optString("bit_rate", "0").toLongOrNull() ?: 0L,
+                            rotation = readRotation(s),
+                            colorPrimaries = tag(s, "color_primaries"),
+                            colorTransfer = tag(s, "color_transfer"),
+                            // ffprobe's key is `color_space`. Reading `colorspace` compiles and
+                            // silently returns "" — the "色彩空间" row then never renders.
+                            colorSpace = tag(s, "color_space")
+                        )
+                    }
                 }
 
                 "audio" -> if (audioStream == null) {
@@ -76,9 +89,15 @@ internal object MediaProbeParser {
             formatTags = tags,
             video = videoStream,
             audio = audioStream,
-            mdtaTags = Mp4MetadataUtils.readMdtaTags(path)
+            mdtaTags = Mp4MetadataUtils.readMdtaTags(path),
+            coverStreamIndex = coverIndex,
+            coverCodec = coverCodec
         )
     }
+
+    /** The cover stream is flagged in `disposition.attached_pic`, not on the stream itself. */
+    private fun isAttachedPic(stream: JSONObject): Boolean =
+        stream.optJSONObject("disposition")?.optInt("attached_pic", 0) == 1
 
     /**
      * ffprobe reports `"unknown"` for a field that exists in the schema but is unset in the file.
