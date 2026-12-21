@@ -2,6 +2,8 @@
 
 基于 FFmpeg 的 Android 视频处理工具。
 
+[English](README.md) | **简体中文**
+
 [![GitHub release](https://img.shields.io/github/v/release/pisces312/StreamClip)](https://github.com/pisces312/StreamClip/releases)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
@@ -26,7 +28,7 @@
 - **设备信息** — 相机型号、制造商等 EXIF 信息
 - **旋转角度** — 视频方向标记不丢失
 
-> 即使经过压缩处理，元数据依然可以通过 `-map_metadata 0` 完整保留到输出文件。
+> 即使经过压缩处理，元数据依然通过 `-map_metadata 0` 及 `mdta` / `colr` 盒直接移植保留到输出文件。
 
 ### 🚀 硬件编码压缩
 
@@ -42,9 +44,12 @@
 | 功能 | 说明 |
 |---|---|
 | 视频裁剪 | 选择时间范围，无损裁剪视频片段 |
-| 音频提取 | 从视频中提取音频，支持 AAC / MP3 / FLAC / WAV |
+| 音频提取 | 无损抽取音频流，保留源编码（AAC / MP3 / FLAC / WAV / Opus） |
 | 视频合并 | 将多个视频按顺序拼接为一个文件 |
 | 视频压缩 | H.264 / H.265；标准版仅硬编码，GPL 版另含软编码 |
+| 音频压缩 | 重新编码为 MP3 / AAC（M4A）/ FLAC / WAV / Opus |
+| 音频编辑 | 基于 16-bit PCM 波形：删除或仅保留选区、撤销，导出 MP3 / M4A / FLAC / WAV / Opus |
+| 元数据 | 查看与编辑标题、艺术家、拍摄时间、GPS 位置、注释；检测并移除内嵌封面 |
 | 自定义 FFmpeg | 输入任意 FFmpeg 参数，带实时日志输出 |
 
 ---
@@ -73,8 +78,10 @@
 
 ## 🏗 技术栈
 
-- Kotlin + Android SDK 37
+- Kotlin + Android SDK 37（minSdk 26）
 - FFmpeg n9.0.2 + ffmpeg-kit-next（arm64 自编译；标准版 9.0.3 为 LGPL，GPL 版 9.0.2 含 x264/x265）
+  - 标准版构建源码：[ffmpeg-kit-next](https://github.com/pisces312/ffmpeg-kit-next) 分支 `pisces/v9.0.3-lgpl`
+  - GPL 版构建源码：[ffmpeg-kit-next](https://github.com/pisces312/ffmpeg-kit-next) 分支 `pisces/v9.0.2`
 - Material Design 3
 - ViewPager2 + TabLayout
 
@@ -96,18 +103,25 @@
 ./scripts/build.sh release gpl      # GPL 版
 ```
 
-需要配置签名环境变量：`KEY_STORE_PASSWORD`（`KEY_ALIAS` 默认 `pisces312`）
+需要配置签名环境变量：`KEY_STORE_PASSWORD`（`KEY_ALIAS` 默认 `pisces312`）。
 
 ---
 
 ## 📜 版本历史
 
+详见 [CHANGELOG.md](CHANGELOG.md) 获取完整更新记录。
+
 | 版本 | 更新内容 |
 |---|---|
 | **v2.4.0** | 双版本：标准版（Apache-2.0，仅硬编码）+ GPL 版（软硬编，x264/x265） |
-| **v1.3.1** | 批处理队列、帧率控制、双语 README |
+| **v2.1.2** | 支持“用视频压缩打开”/“用视频剪辑打开”等外部 Intent |
+| **v2.1.0** | ffmpeg-kit 8.1 崩溃修复；音频采样率默认“复制” |
+| **v2.0.0** | 国际化、标签页排序、UI 改造、实时进度、批处理 |
+| **v1.6.0** | FFmpeg Kit 升级至 8.1 |
+| **v1.5.0** | 音频文件输入、元数据编辑、自定义命令增强 |
+| **v1.4.0** | 二进制 FFmpeg 后端、后端切换、音频压缩独立页 |
 | **v1.3.0** | 自定义 FFmpeg 命令页面、GPS 元数据修复 |
-| **v1.2.0** | 视频压缩（硬编码+软编码）、GPS 元数据保留、捐赠功能 |
+| **v1.2.0** | 视频压缩（硬编码 + 软编码）、元数据保留、捐赠页 |
 | **v1.1.0** | 压缩功能重构，H.264/H.265 Tab 切换 |
 | **v1.0.0** | 初始版本：裁剪 / 音频提取 / 合并 |
 
