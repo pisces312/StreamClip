@@ -1,29 +1,30 @@
 StreamClip（轻剪辑）— Android video processing app based on FFmpeg
-Copyright (C) 2025 pisces312
+Copyright (C) 2025-2026 pisces312
 
-This program is free software: you can redistribute it and/or modify
-it under the terms of the GNU General Public License as published by
-the Free Software Foundation, either version 3 of the License, or
-(at your option) any later version.
-
-This program is distributed in the hope that it will be useful,
-but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-GNU General Public License for more details.
-
-You should have received a copy of the GNU General Public License
-along with this program.  If not, see <https://www.gnu.org/licenses/>.
-
----
-
-完整许可证文本见 [LICENSE](LICENSE)（GNU General Public License v3.0，未作任何修改）。
+The source code of this repository is licensed under the Apache License, Version 2.0.
+完整许可证文本见 [LICENSE](LICENSE)（Apache License 2.0，未作任何修改）。
 The full, unmodified license text is in the [LICENSE](LICENSE) file.
 
-本程序静态链接以下 GPL 组件，对应源码：
-This program statically links the following GPL components; corresponding source:
+The app is shipped as two editions built from this single source tree:
 
-- FFmpeg — https://github.com/pisces312/FFmpeg
-- ffmpeg-kit — https://github.com/pisces312/ffmpeg-kit
+1. `apache` edition (default) — MediaCodec hardware encoding only.
+   - Application code: Apache-2.0
+   - Bundled native libraries: FFmpegKitNext 9.0.3 (LGPL-3.0-or-later), FFmpeg n9.0.2
+     (LGPL-3.0, built without --enable-gpl / x264 / x265), LAME 4.0 (LGPL-2.0),
+     libiconv 1.17 (LGPL-2.1), cpu_features 0.11.0 (Apache-2.0)
+   - Java/Kotlin dependencies: AndroidX / Material / Media3 / MP4Parser (Apache-2.0),
+     AspectJ Runtime (EPL-1.0, transitive dependency of isoparser, unmodified),
+     Desugar JDK Libs (GPL-2.0 with Classpath Exception, build-time only)
 
-其余第三方组件的版本、许可证与源码地址见 [GPL_COMPLIANCE.md](GPL_COMPLIANCE.md)。
-See [GPL_COMPLIANCE.md](GPL_COMPLIANCE.md) for the full third-party component list.
+2. `gpl` edition — software + hardware encoding.
+   - Application code: Apache-2.0 (Apache-2.0 is compatible with GPLv3)
+   - Bundled native libraries additionally include x264 (GPL-2.0+) and x265 (GPL-2.0+),
+     linked into FFmpeg (GPL-3.0). As a combined work this APK is distributed under
+     GNU GPL-3.0. Corresponding source: this repository plus
+     https://github.com/pisces312/ffmpeg-kit-next (branch `pisces/v9.0.2`).
+   - Full compliance statement: [GPL_COMPLIANCE.md](GPL_COMPLIANCE.md)
+
+第三方组件的版本、许可证与源码地址见各 flavor 的清单（`app/src/apache` / `app/src/gpl`
+下的 `EditionImpl.kt`）以及 App 内「关于 → 开源许可」。
+See `EditionImpl.kt` under `app/src/apache` / `app/src/gpl` and the in-app
+"About → Open source licenses" dialog for the exact component list per edition.

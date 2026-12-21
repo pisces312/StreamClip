@@ -3,7 +3,7 @@
 An Android video processing app built on FFmpeg — 基于 FFmpeg 的 Android 视频处理工具。
 
 [![GitHub release](https://img.shields.io/github/v/release/pisces312/StreamClip)](https://github.com/pisces312/StreamClip/releases)
-[![License](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 ---
 
@@ -34,7 +34,7 @@ An Android video processing app built on FFmpeg — 基于 FFmpeg 的 Android �
 
 - **MediaCodec 硬编码 / Hardware Encoding** — 利用手机 GPU 编解码器，速度极快
 - **H.264 / H.265 双支持 / Dual Codec** — 根据需求选择兼容性或压缩率
-- **软硬编码自由切换 / Flexible Switching** — 硬编码失败自动回退软编码
+- **两个版本 / Two Editions** — 标准版仅硬编码（Apache-2.0）；GPL 版另含 x264 / x265 软编码
 - **压缩后元数据仍在 / Metadata Kept** — 拍摄时间、GPS 等关键信息不丢失
 
 ---
@@ -46,7 +46,7 @@ An Android video processing app built on FFmpeg — 基于 FFmpeg 的 Android �
 | 视频裁剪 / Trim | 选择时间范围，无损裁剪视频片段 |
 | 音频提取 / Extract Audio | 从视频中提取音频，支持 AAC / MP3 / FLAC / WAV |
 | 视频合并 / Merge | 将多个视频按顺序拼接为一个文件 |
-| 视频压缩 / Compress | 硬编码 / 软编码可选，支持 H.264 / H.265 |
+| 视频压缩 / Compress | H.264 / H.265；标准版仅硬编码，GPL 版另含软编码 / hardware-only in the standard edition, plus software encoding in the GPL edition |
 | 自定义 FFmpeg / Custom FFmpeg | 输入任意 FFmpeg 参数，带实时日志输出 |
 
 ---
@@ -77,9 +77,10 @@ Keeps screen awake during processing (enabled by default).
 
 ## 🏗 技术栈 / Tech Stack
 
-- Kotlin + Android SDK 35
-- FFmpeg-kit 8.1（arm64 自编译，GPL-3.0）
-  - 构建源码：[ffmpeg-kit](https://github.com/pisces312/ffmpeg-kit) · [ffmpeg](https://github.com/pisces312/ffmpeg)
+- Kotlin + Android SDK 37
+- FFmpeg n9.0.2 + ffmpeg-kit-next（arm64 自编译；标准版 9.0.3 为 LGPL，GPL 版 9.0.2 含 x264/x265）
+  - 标准版构建源码：[ffmpeg-kit-next](https://github.com/pisces312/ffmpeg-kit-next) 分支 `pisces/v9.0.3-lgpl`
+  - GPL 版构建源码：[ffmpeg-kit-next](https://github.com/pisces312/ffmpeg-kit-next) 分支 `pisces/v9.0.2`
 - Material Design 3
 - ViewPager2 + TabLayout
 
@@ -90,11 +91,20 @@ Keeps screen awake during processing (enabled by default).
 前往 [Releases](https://github.com/pisces312/StreamClip/releases) 下载预编译 APK。<br>
 Visit [Releases](https://github.com/pisces312/StreamClip/releases) for pre-built APKs.
 
+| Edition | File | Encoding | License |
+|---|---|---|---|
+| 标准版 / Standard（推荐） | `StreamClip-vX.Y.Z-apache-arm64-signed.apk` | MediaCodec hardware only | App source Apache-2.0; bundled FFmpeg / FFmpegKitNext / LAME / libiconv are LGPL |
+| GPL 版 / GPL | `StreamClip-vX.Y.Z-gpl-arm64-signed.apk` | Hardware + x264 / x265 software | Combined work distributed under GPL-3.0 |
+
+两版同包名、同一签名，不能并存安装（后装者覆盖前者，本地数据保留）。<br>
+Both editions share the same package name and signing key, so they cannot be installed side by side.
+
 ```bash
-./gradlew assembleRelease
+./scripts/build.sh release apache   # 标准版 / standard (default)
+./scripts/build.sh release gpl      # GPL 版 / GPL edition
 ```
 
-需要配置签名环境变量：`KEY_ALIAS`、`KEY_PASSWORD`、`KEY_STORE`、`KEY_STORE_PASSWORD`
+需要配置签名环境变量：`KEY_STORE_PASSWORD`（`KEY_ALIAS` 默认 `pisces312`）
 
 ---
 
@@ -104,6 +114,7 @@ Visit [Releases](https://github.com/pisces312/StreamClip/releases) for pre-built
 
 | 版本 / Version | 更新内容 / Changes |
 |---|---|
+| **v2.4.0** | 双版本：标准版（Apache-2.0，仅硬编码）+ GPL 版（软硬编，x264/x265）/ Dual editions: standard (Apache-2.0, hardware-only) + GPL (software + hardware) |
 | **v2.1.2** | 支持"用视频压缩打开"/"用视频剪辑打开"等外部 Intent / Support external Intent to open video directly in compress/trim/extract/metadata |
 | **v2.1.0** | ffmpeg-kit 8.1 崩溃修复、音频采样率默认"复制" / ffmpeg-kit 8.1 crash fix, audio sample rate default "copy" |
 | **v2.0.0** | 国际化、标签页排序、UI 改造、实时进度、批处理 / i18n, tab reordering, UI overhaul, real-time progress, batch |
@@ -141,9 +152,13 @@ If this project helps you, consider supporting maintenance:
 
 ## 📄 许可 / License
 
-本项目基于 [GPL-3.0](LICENSE) 发布，完整遵循该协议要求：
+应用源码以 [Apache-2.0](LICENSE) 发布。<br>
+Application source code is licensed under [Apache-2.0](LICENSE).
 
-- **ffmpeg-kit 源码**：[github.com/pisces312/ffmpeg-kit](https://github.com/pisces312/ffmpeg-kit)
-- **ffmpeg 源码**：[github.com/pisces312/FFmpeg](https://github.com/pisces312/FFmpeg)
+- **标准版（`apache`）**：仅硬编码，依赖 LGPL 版 ffmpeg-kit-next 9.0.3，不含任何 GPL 组件。<br>
+  **Standard edition**: hardware encoding only, built on LGPL ffmpeg-kit-next 9.0.3, no GPL components.
+- **GPL 版（`gpl`）**：链接 x264 / x265 / FFmpeg，整包按 GPL-3.0 分发；义务与对应源码见 [GPL_COMPLIANCE.md](GPL_COMPLIANCE.md)。<br>
+  **GPL edition**: links x264 / x265 / FFmpeg and is distributed as a GPL-3.0 combined work; see [GPL_COMPLIANCE.md](GPL_COMPLIANCE.md).
 
-对应源码与本项目使用完全相同的 GPL-3.0 许可证，可自由获取、修改和分发。
+已发布的旧版本（≤ 2.3.1）保持 GPL-3.0，其既有授权不可撤回。<br>
+Previously released versions (≤ 2.3.1) remain GPL-3.0; their existing grants cannot be revoked.

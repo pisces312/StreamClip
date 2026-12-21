@@ -10,8 +10,22 @@ android {
         applicationId = "com.pisces312.streamclip"
         minSdk = 26
         targetSdk = 37
-        versionCode = 17
-        versionName = "2.3.1"
+        versionCode = 18
+        versionName = "2.4.0"
+    }
+
+    // 同一份源码产两个发行版：
+    // - apache：源码 Apache-2.0 + LGPL 版 ffmpeg-kit-next 9.0.3（仅 MediaCodec 硬编码）
+    // - gpl：源码 Apache-2.0 + GPL 版 ffmpeg-kit-next 9.0.2（x264/x265 软硬编，整包按 GPL-3.0 分发）
+    flavorDimensions += "edition"
+    productFlavors {
+        create("apache") {
+            dimension = "edition"
+        }
+        create("gpl") {
+            dimension = "edition"
+            versionNameSuffix = "-gpl"
+        }
     }
 
     buildTypes {
@@ -83,10 +97,13 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.10.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.10.0")
     
-    // FFmpeg Kit Next 9.0.2 (自编译 ffmpeg-kit-next fork，FFmpeg n9.0.2 + x264/x265/lame3.100/libiconv + MediaCodec)
-    // 从 Maven Central 引入：仓库内自带预编译二进制会被 F-Droid scanner 拒收。
+    // FFmpeg Kit Next：自编译 ffmpeg-kit-next fork，仅 arm64-v8a，从 Maven Central 引入
+    // （仓库内自带预编译二进制会被 F-Droid scanner 拒收）。两个 flavor 的依赖必须显式分开：
+    // - apache：9.0.3 = 去掉 --enable-gpl / x264 / x265 的 LGPL-3.0 构建（仅硬编）
+    // - gpl：  9.0.2 = 含 x264 / x265 的 GPL-3.0 构建（软硬编）
     // AAR 为 Kotlin 实现，POM 声明 api smart-exception-java:0.2.1，由传递依赖带入。
-    implementation("io.github.pisces312:ffmpeg-kit-next:9.0.2")
+    add("apacheImplementation", "io.github.pisces312:ffmpeg-kit-next:9.0.3")
+    add("gplImplementation", "io.github.pisces312:ffmpeg-kit-next:9.0.2")
     implementation("com.arthenica:smart-exception-java:0.2.1")
 
     // Media3 for video preview

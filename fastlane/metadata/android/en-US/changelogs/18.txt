@@ -1,0 +1,5 @@
+2.4.0
+
+- App source is now Apache-2.0; this standard edition uses MediaCodec hardware encoding only, with LGPL FFmpeg
+- The compress page keeps only the hardware tab; x264/x265 are no longer listed under open source licenses
+- A GPL edition with x264/x265 software encoding is also available on GitHub Releases

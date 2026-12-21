@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_license_summary">All open source components bundled in this app, with versions. The app source is licensed under Apache-2.0; the bundled FFmpeg, FFmpegKitNext, LAME and libiconv are LGPL. This build uses MediaCodec hardware encoding only.</string>
+    <string name="custom_command_example_ffmpeg">-y -i /storage/emulated/0/DCIM/Camera/VID_20260511_121703.mp4 -c:v h264_mediacodec -b:v 2000k -c:a copy /storage/emulated/0/DCIM/Camera/VID_20260511_121703_compressed_1778686459108.mp4</string>
+    <string name="custom_command_hint_ffmpeg">-i /sdcard/input.mp4 -c:v h264_mediacodec -b:v 2000k /sdcard/output.mp4</string>
+</resources>

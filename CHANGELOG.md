@@ -1,5 +1,23 @@
 # 轻剪辑 更新日志
 
+## [2.4.0] - 2026-12-21
+
+### 许可与发行
+
+- **应用源码改为 Apache-2.0，双版本分发**：同一份源码产出 `apache`（仅 MediaCodec 硬编码，默认）与 `gpl`（软硬编）两个 flavor。`apache` 依赖去掉 `--enable-gpl` / x264 / x265 的新 AAR `io.github.pisces312:ffmpeg-kit-next:9.0.3`（LGPL-3.0），`gpl` 继续使用含 x264/x265 的 `9.0.2`，整包按 GPL-3.0 分发且 `versionName` 加 `-gpl` 后缀。两者同包名、同一签名，不能并存安装
+- **标准版压缩页只保留硬编码页签**：软编面板、软编编码器列表、x264/x265 许可文本与自定义命令中的 `libx264` 示例按 flavor 源集（`src/apache` / `src/gpl`）隔离，不进入标准版 APK；自定义命令示例在标准版中为 `h264_mediacodec`
+- **关于页组件清单随 flavor 分叉**：标准版无 x264/x265 条目与 GPL 合规声明入口，FFmpeg 记作 LGPL-3.0；GPL 版与 2.3.1 一致
+- **历史版本**：2.3.1 及更早版本保持 GPL-3.0，既有授权不可撤回
+
+### 构建
+
+- **构建脚本支持 flavor**：`scripts/build.sh` / `build-aab.sh` / `build-termux.sh` 新增 `apache|gpl` 参数（默认 `apache`），任务名改为 `assemble<Flavor><BuildType>` / `bundle<Flavor>Release`，产物命名 `StreamClip-vX.Y.Z-<flavor>-arm64-signed.apk`，输出目录 `app/build/outputs/apk/<flavor>/<buildType>/`
+- **删除死代码**：`FFmpegService.compressVideo()`（含 `-c:v libx265` 软编分支，全仓库无调用点）
+
+### 测试
+
+- **flavor 守门单测**：新增 `ApacheEditionTest`（无软编编码器、无 x264/x265 条目、无 GPL 合规链接）与 `GplEditionTest`（软硬编齐全、原生清单覆盖全部静态库）；`OssComponentsTest` 只保留与 flavor 无关的断言
+
 ## [2.3.1] - 2026-12-05
 
 ### 新增

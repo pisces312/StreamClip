@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- GPL flavor：软硬编（ffmpeg-kit-next 9.0.2 含 x264/x265） -->
+    <string name="about_license_summary">以下为打包进本应用的全部开源组件及版本。因集成 x264/x265，本应用整体以 GPL-3.0 分发；应用源码以 Apache-2.0 发布。</string>
+    <string name="custom_command_example_ffmpeg">-y -i /storage/emulated/0/DCIM/Camera/VID_20260511_121703.mp4 -c:v libx264 -c:a copy /storage/emulated/0/DCIM/Camera/VID_20260511_121703_compressed_1778686459108.mp4</string>
+    <string name="custom_command_hint_ffmpeg">-i /sdcard/input.mp4 -c:v libx264 -crf 23 /sdcard/output.mp4</string>
+</resources>

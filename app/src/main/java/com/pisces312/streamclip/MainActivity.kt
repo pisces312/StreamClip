@@ -15,6 +15,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import com.pisces312.streamclip.flavor.EditionImpl
 import com.pisces312.streamclip.util.CrashHandler
 import com.pisces312.streamclip.util.LogCollector
 import com.pisces312.streamclip.util.OssComponent
@@ -428,19 +429,15 @@ class MainActivity : BaseActivity() {
     private fun showLicensesDialog() {
         val components = OssComponents.all()
         val labels = components.map { it.label }.toTypedArray()
-        // 末位是纯链接项：GPL 合规声明（无许可全文）
-        val items = labels + getString(R.string.gpl_compliance)
+        // gpl flavor 末位追加纯链接项：GPL 合规声明（apache flavor 无此入口）
+        val complianceUrl = EditionImpl.complianceDocUrl
+        val items = if (complianceUrl != null) labels + getString(R.string.gpl_compliance) else labels
 
         AlertDialog.Builder(this)
             .setTitle(R.string.about_licenses)
             .setItems(items) { _, which ->
-                if (which == components.size) {
-                    startActivity(
-                        Intent(
-                            Intent.ACTION_VIEW,
-                            Uri.parse("https://github.com/pisces312/StreamClip/blob/main/GPL_COMPLIANCE.md")
-                        )
-                    )
+                if (complianceUrl != null && which == components.size) {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(complianceUrl)))
                 } else {
                     showLicenseDetailDialog(components[which])
                 }

@@ -48,7 +48,7 @@
         android:background="@drawable/bg_input"
         android:textColor="@color/white"
         android:textColorHint="@color/gray_500"
-        android:hint="-i /sdcard/input.mp4 -c:v libx264 -crf 23 /sdcard/output.mp4"
+        android:hint="@string/custom_command_hint_ffmpeg"
         android:gravity="top|start"
         android:padding="12dp"
         android:textSize="14sp"

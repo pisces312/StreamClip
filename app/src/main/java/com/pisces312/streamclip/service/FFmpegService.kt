@@ -334,49 +334,6 @@ object FFmpegService {
     }
 
     /**
-     * Compress video with hardware or software encoder
-     */
-    suspend fun compressVideo(
-        context: Context,
-        inputPath: String,
-        outputPath: String,
-        width: Int,
-        height: Int,
-        videoBitrate: Int,
-        audioBitrate: Int,
-        useHwEncoder: Boolean = true,
-        onProgress: ((Progress) -> Unit)? = null
-    ): Result {
-        File(outputPath).parentFile?.mkdirs()
-
-        val command = buildString {
-            append("-y -i \"$inputPath\"")
-            append(" -map_metadata 0")
-
-            if (useHwEncoder) {
-                append(" -c:v hevc_mediacodec -vendor.hevc-mediacodec.bitrate-mode 1")
-                append(" -b:v ${videoBitrate}k -maxrate ${videoBitrate}k")
-                append(" -bufsize ${(videoBitrate * 2)}k")
-            } else {
-                append(" -c:v libx265")
-                append(" -b:v ${videoBitrate}k -maxrate ${videoBitrate}k")
-                append(" -bufsize ${(videoBitrate * 2)}k")
-                append(" -preset fast -tune ssim")
-            }
-
-            append(" -vf \"scale=$width:$height:flags=lanczos\"")
-            append(" -c:a aac -b:a ${audioBitrate}k")
-            append(" -movflags +faststart")
-            append(" -tag:v hvc1")
-            append(" \"$outputPath\"")
-        }
-
-        LogCollector.i("FFmpegService", "Command: $command")
-        val totalTimeMs = probeMediaInfo(inputPath)?.durationMs ?: -1L
-        return executeCommand(command, outputPath, totalTimeMs, onProgress = onProgress)
-    }
-
-    /**
      * Compress audio (re-encode to lower bitrate)
      */
     suspend fun compressAudio(

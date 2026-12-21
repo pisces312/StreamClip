@@ -2,18 +2,25 @@
 
 ## 依赖与构建
 
-StreamClip 2.3.1 起从 Maven Central 引入 `io.github.pisces312:ffmpeg-kit-next:9.0.2`（本项目自编译，源码见 [pisces312/ffmpeg-kit-next](https://github.com/pisces312/ffmpeg-kit-next) 的 `pisces/v9.0.2` 分支），内含 FFmpeg n9.0.2，仅提供 `arm64-v8a`。Android API 包名仍为 `com.arthenica.ffmpegkit`。仓库内不再附带 AAR（预编译二进制会被 F-Droid scanner 拒收）；POM 声明的 `com.arthenica:smart-exception-java:0.2.1` 由传递依赖带入，[app/build.gradle.kts](../app/build.gradle.kts) 仍显式声明一份以固定版本。
+StreamClip 2.4.0 起按 flavor 引入两份自编译的 ffmpeg-kit-next AAR（源码见 [pisces312/ffmpeg-kit-next](https://github.com/pisces312/ffmpeg-kit-next)，均含 FFmpeg n9.0.2、仅 `arm64-v8a`，Android API 包名仍为 `com.arthenica.ffmpegkit`）：
+
+| flavor | Maven 坐标 | 构建分支 | 内容 | 许可 |
+| --- | --- | --- | --- | --- |
+| `apache`（默认，仅硬编码） | `io.github.pisces312:ffmpeg-kit-next:9.0.3` | `pisces/v9.0.3-lgpl` | 去掉 `--enable-gpl` / x264 / x265；MediaCodec、LAME、libiconv、zlib | LGPL-3.0-or-later |
+| `gpl`（软硬编） | `io.github.pisces312:ffmpeg-kit-next:9.0.2` | `pisces/v9.0.2` | 含 x264 / x265；MediaCodec、LAME、libiconv、zlib | GPL-3.0（组合作品） |
+
+两个 flavor 的依赖在 [app/build.gradle.kts](../app/build.gradle.kts) 中用 `add("apacheImplementation", …)` / `add("gplImplementation", …)` 显式分开；9.0.3 不含 x265（唯一 C++ 库）后整个 AAR 不再需要 `libc++_shared.so`。仓库内不附带 AAR（预编译二进制会被 F-Droid scanner 拒收）；POM 声明的 `com.arthenica:smart-exception-java:0.2.1` 由传递依赖带入，`app/build.gradle.kts` 仍显式声明一份以固定版本。
 
 | 组件 | 当前构建 |
 | --- | --- |
-| FFmpegKitNext | 9.0.2，`pisces312/ffmpeg-kit-next` 的 `pisces/v9.0.2` 分支 |
-| FFmpeg | n9.0.2，启用 GPL、version3、MediaCodec、JNI、zlib |
-| x264 / x265 | x264 `b35605a`（BUILD 165），x265 4.2（BUILD 216） |
+| FFmpegKitNext | `apache` 9.0.3（`pisces/v9.0.3-lgpl`，无 GPL）/ `gpl` 9.0.2（`pisces/v9.0.2`） |
+| FFmpeg | n9.0.2；`gpl` 启用 GPL + x264/x265（整包后二进制为 GPL-3.0），两者都启用 version3、MediaCodec、JNI、zlib |
+| x264 / x265 | 仅 `gpl`：x264 `b35605a`（BUILD 165），x265 4.2（BUILD 216） |
 | LAME / libiconv | LAME 4.0（`RELEASE__4_0`，禁用 decoder）、libiconv 1.17 |
 | cpu_features | 0.11.0 |
 | 工具链 | WSL Ubuntu、NDK r27d（API 26）；AAR 子项目用 AGP 8.13.2 / Gradle 9.4.1 |
 
-本机 AAR 源码在 `D:\3rd-party-projects\ffmpeg-kit-next`，构建参数、产物和已跑的验收项见该仓库的 `docs/android-aar-build-plan-v9.0.2.md`。其中首轮构建用 LAME 3.100，当前 AAR 使用后续重编的 4.0。源码地址、许可和分发信息以 [GPL_COMPLIANCE.md](../GPL_COMPLIANCE.md) 为准。AAR 未内置 libopus，音频编辑器使用 FFmpeg 内置 Opus 编码器。
+本机 AAR 源码在 `D:\3rd-party-projects\ffmpeg-kit-next`。构建参数、产物、sha256 与验收项见该仓库的 `docs/android-aar-build-plan-v9.0.2.md`（GPL 版，LAME 3.100 首轮后重编为 4.0）与 `docs/android-aar-build-plan-v9.0.3.md`（LGPL 版）。源码地址、许可和分发信息：`apache` flavor 以 [LICENSE](../LICENSE)（Apache-2.0）+ LGPL 组件为准；`gpl` flavor 见 [GPL_COMPLIANCE.md](../GPL_COMPLIANCE.md)。AAR 未内置 libopus，音频编辑器使用 FFmpeg 内置 Opus 编码器。
 
 ## 调用与取消
 

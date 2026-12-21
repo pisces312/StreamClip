@@ -38,7 +38,7 @@ class OssComponentsTest {
     @Test
     fun label_renders_name_version_and_license() {
         val ffmpeg = components.first { it.name == "FFmpeg" }
-        assertEquals("FFmpeg · ${ffmpeg.version} — GPL-3.0", ffmpeg.label)
+        assertEquals("FFmpeg · ${ffmpeg.version} — ${ffmpeg.license}", ffmpeg.label)
     }
 
     @Test
@@ -51,11 +51,11 @@ class OssComponentsTest {
         assertTrue("Java 依赖应排在原生库之后", androidX > lame)
     }
 
-    /** 当前 AAR 实际编入的静态库，少一个都说明清单过期。 */
+    /** 两个 flavor 都必须登记的原生库（与 flavor 无关的部分）。 */
     @Test
-    fun native_section_covers_every_statically_linked_library() {
+    fun native_section_covers_shared_libraries() {
         val names = components.map { it.name }
-        listOf("FFmpeg", "FFmpegKitNext", "x264", "x265", "LAME", "libiconv", "cpu_features").forEach {
+        listOf("FFmpeg", "FFmpegKitNext", "LAME", "libiconv", "cpu_features").forEach {
             assertTrue("原生库清单缺少 $it", it in names)
         }
     }

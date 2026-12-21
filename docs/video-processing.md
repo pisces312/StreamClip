@@ -32,7 +32,7 @@
 
 ## 回归样本
 
-- 跑 `:app:testDebugUnitTest`，重点关注 `Mp4RotationUtilsTest`、`Mp4MetadataUtilsTest`、`Mp4ColorTagTest`、`MediaProbeParserTest`、`MediaInfoColorTest` 和 `CompressConfigTest`。
+- 跑 `:app:testApacheDebugUnitTest` 与 `:app:testGplDebugUnitTest`，重点关注 `Mp4RotationUtilsTest`、`Mp4MetadataUtilsTest`、`Mp4ColorTagTest`、`MediaProbeParserTest`、`MediaInfoColorTest` 和 `CompressConfigTest`。
 - 真机比较单项与批量压缩的方向、缩略图、拍摄时间和容器标签。覆盖竖拍源文件、`moov` 在 64 位 `mdat` 之后的文件，以及 `colr` 和 VUI 不一致的素材。验证信息卡时也可用一份内嵌封面与实际画面尺寸不同的素材。
 - 手动复核可准备 `test_data/neg90_mdat32.mp4` 和 `test_data/neg90_mdat64_raw.mp4`。前者为前置 `moov` 加 32 位 `mdat`，后者为 64 位 `mdat` 加后置 `moov`。Windows 上可先按下面的命令流复制裁出样本。
 

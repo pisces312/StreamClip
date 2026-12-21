@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Apache flavor：仅硬编（ffmpeg-kit-next 9.0.3 为 LGPL 构建，无 x264/x265） -->
+    <string name="about_license_summary">以下为打包进本应用的全部开源组件及版本。应用源码以 Apache-2.0 发布；随包的 FFmpeg、FFmpegKitNext、LAME、libiconv 为 LGPL 许可。本版本仅使用 MediaCodec 硬件编码。</string>
+    <string name="custom_command_example_ffmpeg">-y -i /storage/emulated/0/DCIM/Camera/VID_20260511_121703.mp4 -c:v h264_mediacodec -b:v 2000k -c:a copy /storage/emulated/0/DCIM/Camera/VID_20260511_121703_compressed_1778686459108.mp4</string>
+    <string name="custom_command_hint_ffmpeg">-i /sdcard/input.mp4 -c:v h264_mediacodec -b:v 2000k /sdcard/output.mp4</string>
+</resources>

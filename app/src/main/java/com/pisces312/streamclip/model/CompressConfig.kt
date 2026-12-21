@@ -142,12 +142,7 @@ data class CompressConfig(
             "h264_mediacodec" to "H.264 硬件",
             "hevc_mediacodec" to "H.265 硬件"
         )
-        
-        // Software encoders
-        val SW_ENCODERS = listOf(
-            "libx264" to "H.264 软件",
-            "libx265" to "H.265 软件"
-        )
+        // 软件编码器（libx264 / libx265）仅 gpl flavor 提供，见 src/gpl 的 CompressConfig.SW_ENCODERS
         
         val BITRATES = listOf(
             500 to "500 Kbps",

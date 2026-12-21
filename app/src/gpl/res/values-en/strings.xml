@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_license_summary">All open source components bundled in this app, with versions. Because of x264/x265, the app as a whole is distributed under GPL-3.0; the app source itself is Apache-2.0.</string>
+    <string name="custom_command_example_ffmpeg">-y -i /storage/emulated/0/DCIM/Camera/VID_20260511_121703.mp4 -c:v libx264 -c:a copy /storage/emulated/0/DCIM/Camera/VID_20260511_121703_compressed_1778686459108.mp4</string>
+    <string name="custom_command_hint_ffmpeg">-i /sdcard/input.mp4 -c:v libx264 -crf 23 /sdcard/output.mp4</string>
+</resources>

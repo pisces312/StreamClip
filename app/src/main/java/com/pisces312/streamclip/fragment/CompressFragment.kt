@@ -15,7 +15,6 @@ import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
-import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -62,7 +61,7 @@ class CompressFragment : Fragment() {
     private var batchVideoAdapter: com.pisces312.streamclip.adapter.BatchVideoListAdapter? = null
     private var pathResultCache: List<com.pisces312.streamclip.util.FileUtils.PathResult>? = null
 
-    private fun getPresetName(key: String): String = when (key) {
+    internal fun getPresetName(key: String): String = when (key) {
         "original" -> getString(R.string.preset_original)
         "copy" -> getString(R.string.preset_copy)
         "ultrafast" -> getString(R.string.preset_ultrafast)
@@ -77,18 +76,16 @@ class CompressFragment : Fragment() {
         else -> key
     }
 
-    private fun localizeLabel(key: String, fallback: String): String = when (key) {
+    internal fun localizeLabel(key: String, fallback: String): String = when (key) {
         "h264_mediacodec" -> getString(R.string.encoder_h264_hw)
         "hevc_mediacodec" -> getString(R.string.encoder_h265_hw)
-        "libx264" -> getString(R.string.encoder_h264_sw)
-        "libx265" -> getString(R.string.encoder_h265_sw)
         "none" -> getString(R.string.cfg_none)
         "copy" -> getString(R.string.cfg_copy)
         "original" -> getString(R.string.cfg_original)
-        else -> fallback
+        else -> SoftwarePanel.localizeEncoderLabel(this, key) ?: fallback
     }
 
-    private fun localizeRotation(key: Int, fallback: String): String =
+    internal fun localizeRotation(key: Int, fallback: String): String =
         if (key == -1) getString(R.string.cfg_rotation_keep) else fallback
 
     private val pickVideo = registerForActivityResult(
@@ -118,7 +115,7 @@ class CompressFragment : Fragment() {
             updateResolutionOptions(null)
             // Reset rotation to "保持不变" for batch
             binding.spinnerRotationHw.setSelection(0)
-            binding.spinnerRotationSw.setSelection(0)
+            SoftwarePanel.resetRotation(binding)
             result.data?.clipData?.let { clipData ->
                 for (i in 0 until clipData.itemCount) {
                     val uri = clipData.getItemAt(i).uri
@@ -149,7 +146,7 @@ class CompressFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         setupTabLayout()
         setupHardwarePanel()
-        setupSoftwarePanel()
+        SoftwarePanel.setup(this, binding)
         setupButtons()
         setupHelpButtons()
         setupBatchRecyclerView()
@@ -261,86 +258,7 @@ class CompressFragment : Fragment() {
         setupAudioVisibilityListener(binding.spinnerAudioHw, binding.panelAudioOptionsHw)
     }
 
-    private fun setupSoftwarePanel() {
-        // Encoder (default H.265)
-        binding.spinnerEncoderSw.adapter = ArrayAdapter(
-            requireContext(),
-            android.R.layout.simple_spinner_dropdown_item,
-            CompressConfig.SW_ENCODERS.map { localizeLabel(it.first, it.second) }
-        )
-        binding.spinnerEncoderSw.setSelection(1) // H.265 default
-
-        // CRF SeekBar
-        binding.seekBarCrf.max = 51
-        binding.seekBarCrf.progress = 23
-        binding.seekBarCrf.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                binding.tvCrfValue.text = progress.toString()
-            }
-
-            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
-            override fun onStopTrackingTouch(seekBar: SeekBar?) {}
-        })
-
-        // Preset
-        binding.spinnerPresetSw.adapter = ArrayAdapter(
-            requireContext(),
-            android.R.layout.simple_spinner_dropdown_item,
-            CompressConfig.PRESETS.map { getPresetName(it.first) }
-        )
-        binding.spinnerPresetSw.setSelection(5) // medium
-
-        // Frame Rate
-        binding.spinnerFrameRateSw.adapter = ArrayAdapter(
-            requireContext(),
-            android.R.layout.simple_spinner_dropdown_item,
-            CompressConfig.FRAME_RATES.map { localizeLabel(it.first, it.second) }
-        )
-        binding.spinnerFrameRateSw.setSelection(0) // original
-
-        // Resolution (will be updated when video selected)
-        binding.spinnerResolutionSw.adapter = ArrayAdapter(
-            requireContext(),
-            android.R.layout.simple_spinner_dropdown_item,
-            listOf(getString(R.string.resolution_copy))
-        )
-
-        // Audio
-        binding.spinnerAudioSw.adapter = ArrayAdapter(
-            requireContext(),
-            android.R.layout.simple_spinner_dropdown_item,
-            CompressConfig.AUDIO_ENCODERS.map { localizeLabel(it.first, it.second) }
-        )
-        binding.spinnerAudioSw.setSelection(1) // copy default (index 0 = none)
-
-        // Audio Bitrate
-        binding.spinnerAudioBitrateSw.adapter = ArrayAdapter(
-            requireContext(),
-            android.R.layout.simple_spinner_dropdown_item,
-            CompressConfig.AUDIO_BITRATES.map { localizeLabel(it.first, it.second) }
-        )
-        binding.spinnerAudioBitrateSw.setSelection(3) // 128k
-
-        // Audio Sample Rate
-        binding.spinnerAudioSampleRateSw.adapter = ArrayAdapter(
-            requireContext(),
-            android.R.layout.simple_spinner_dropdown_item,
-            CompressConfig.AUDIO_SAMPLE_RATES.map { localizeLabel(it.first, it.second) }
-        )
-        binding.spinnerAudioSampleRateSw.setSelection(0) // copy default
-
-        // Rotation
-        binding.spinnerRotationSw.adapter = ArrayAdapter(
-            requireContext(),
-            android.R.layout.simple_spinner_dropdown_item,
-            CompressConfig.ROTATIONS.map { localizeRotation(it.first, it.second) }
-        )
-        binding.spinnerRotationSw.setSelection(0) // 保持不变 default
-
-        setupAudioVisibilityListener(binding.spinnerAudioSw, binding.panelAudioOptionsSw)
-    }
-
-    private fun setupAudioVisibilityListener(spinner: android.widget.Spinner, panel: android.view.View) {
+    internal fun setupAudioVisibilityListener(spinner: android.widget.Spinner, panel: android.view.View) {
         spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: android.view.View?, position: Int, id: Long) {
                 val encoder = CompressConfig.AUDIO_ENCODERS[position].first
@@ -355,22 +273,13 @@ class CompressFragment : Fragment() {
     private fun setupHelpButtons() {
         val helpMap = mapOf(
             binding.btnHelpEncoderHw to "encoder",
-            binding.btnHelpEncoderSw to "encoder",
             binding.btnHelpBitrate to "bitrate",
-            binding.btnHelpCrf to "crf",
-            binding.btnHelpPreset to "preset",
             binding.btnHelpFrameRateHw to "framerate",
-            binding.btnHelpFrameRateSw to "framerate",
             binding.btnHelpResolutionHw to "resolution",
-            binding.btnHelpResolutionSw to "resolution",
             binding.btnHelpAudioHw to "audio",
-            binding.btnHelpAudioSw to "audio",
             binding.btnHelpAudioBitrateHw to "audioBitrate",
-            binding.btnHelpAudioBitrateSw to "audioBitrate",
             binding.btnHelpAudioSampleRateHw to "audioSampleRate",
-            binding.btnHelpAudioSampleRateSw to "audioSampleRate",
-            binding.btnHelpRotationHw to "rotation",
-            binding.btnHelpRotationSw to "rotation"
+            binding.btnHelpRotationHw to "rotation"
         )
 
         helpMap.forEach { (view, key) ->
@@ -378,9 +287,10 @@ class CompressFragment : Fragment() {
                 showHelpDialog(key)
             }
         }
+        SoftwarePanel.setupHelpButtons(this, binding)
     }
 
-    private fun showHelpDialog(key: String) {
+    internal fun showHelpDialog(key: String) {
         val title = when (key) {
             "encoder" -> getString(R.string.cfg_encoder)
             "bitrate" -> getString(R.string.cfg_bitrate)
@@ -474,14 +384,7 @@ class CompressFragment : Fragment() {
         binding.spinnerResolutionHw.adapter = hwAdapter
         binding.spinnerResolutionHw.setSelection(0)
 
-        // Update software panel
-        val swAdapter = ArrayAdapter(
-            requireContext(),
-            android.R.layout.simple_spinner_dropdown_item,
-            options
-        )
-        binding.spinnerResolutionSw.adapter = swAdapter
-        binding.spinnerResolutionSw.setSelection(0)
+        SoftwarePanel.updateResolutionOptions(binding, options)
     }
 
 
@@ -807,14 +710,9 @@ class CompressFragment : Fragment() {
     private fun buildConfig(): CompressConfig {
         // Get resolution from spinner (index 0 = "复制", index 1+ = actual resolution)
         val resPositionHw = binding.spinnerResolutionHw.selectedItemPosition
-        val resPositionSw = binding.spinnerResolutionSw.selectedItemPosition
 
         val resolutionHw = if (resPositionHw == 0) "original" else {
             CompressConfig.SCALE_FACTORS.getOrNull(resPositionHw - 1)?.id ?: "original"
-        }
-
-        val resolutionSw = if (resPositionSw == 0) "original" else {
-            CompressConfig.SCALE_FACTORS.getOrNull(resPositionSw - 1)?.id ?: "original"
         }
 
         return if (isHardwareTab) {
@@ -830,18 +728,7 @@ class CompressFragment : Fragment() {
                 isHardware = true
             )
         } else {
-            CompressConfig(
-                encoder = CompressConfig.SW_ENCODERS[binding.spinnerEncoderSw.selectedItemPosition].first,
-                crf = binding.seekBarCrf.progress,
-                resolution = resolutionSw,
-                preset = CompressConfig.PRESETS[binding.spinnerPresetSw.selectedItemPosition].first,
-                frameRate = CompressConfig.FRAME_RATES[binding.spinnerFrameRateSw.selectedItemPosition].first,
-                audioEncoder = CompressConfig.AUDIO_ENCODERS[binding.spinnerAudioSw.selectedItemPosition].first,
-                audioBitrate = CompressConfig.AUDIO_BITRATES[binding.spinnerAudioBitrateSw.selectedItemPosition].first,
-                audioSampleRate = CompressConfig.AUDIO_SAMPLE_RATES[binding.spinnerAudioSampleRateSw.selectedItemPosition].first,
-                rotation = CompressConfig.ROTATIONS[binding.spinnerRotationSw.selectedItemPosition].first,
-                isHardware = false
-            )
+            SoftwarePanel.buildConfig(this, binding)
         }
     }
 

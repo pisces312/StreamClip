@@ -1,15 +1,14 @@
 #!/usr/bin/env bash
 # StreamClip Build & Push to Device
-# Usage: ./build-and-push.sh [debug|release] [arm64] [--no-minify] [-d <device_id>]
-#   先调用 build.sh 构建，再安装到指定设备（模拟器或真机）
+# Usage: ./build-and-push.sh [debug|release] [arm64] [apache|gpl] [--no-minify] [-d <device_id>]
+#   先调用 build.sh 构建，再安装到指定设备（模拟器或真机）；flavor 默认 apache
 #   -d <device_id>  指定目标设备，省略则交互选择
 #
 # Examples:
-#   ./build-and-push-to-emulator.sh                    # 构建release，交互选择设备
-#   ./build-and-push-to-emulator.sh debug              # 构建debug，交互选择设备
-#   ./build-and-push-to-emulator.sh -d emulator-5554   # 指定模拟器
-#   ./build-and-push-to-emulator.sh -d 192.168.1.5:5555 # 指定真机（WiFi调试）
-#   ./build-and-push-to-emulator.sh debug --no-minify -d emulator-5554
+#   ./build-and-push.sh                              # 构建 release apache，交互选择设备
+#   ./build-and-push.sh debug                        # 构建 debug apache，交互选择设备
+#   ./build-and-push.sh release gpl -d emulator-5554 # 构建 release gpl 并安装到指定模拟器
+#   ./build-and-push.sh debug --no-minify -d emulator-5554
 
 set -e
 
@@ -37,8 +36,21 @@ done
 echo "=== Step 1: Building ==="
 "$SCRIPT_DIR/build.sh" "${BUILD_ARGS[@]}"
 
-# 2. 查找刚生成的 APK
-APK=$(ls -t "$SCRIPT_DIR"/releases/StreamClip-*.apk 2>/dev/null | head -1)
+# 2. 查找刚生成的 APK（按 flavor / 构建类型匹配，避免取到另一 flavor 的产物）
+FLAVOR="apache"
+BUILD_TYPE="release"
+for a in "${BUILD_ARGS[@]}"; do
+    case "$a" in
+        apache|gpl) FLAVOR="$a" ;;
+        debug|release) BUILD_TYPE="$a" ;;
+    esac
+done
+if [[ "$BUILD_TYPE" == "release" ]]; then
+    APK_PATTERN="StreamClip-*-${FLAVOR}-arm64-signed.apk"
+else
+    APK_PATTERN="StreamClip-*-${FLAVOR}-arm64-debug.apk"
+fi
+APK=$(ls -t "$SCRIPT_DIR"/releases/$APK_PATTERN 2>/dev/null | head -1)
 if [[ -z "$APK" ]]; then
     echo "ERROR: No APK found after build"
     exit 1

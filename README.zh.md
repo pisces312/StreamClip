@@ -3,7 +3,7 @@
 基于 FFmpeg 的 Android 视频处理工具。
 
 [![GitHub release](https://img.shields.io/github/v/release/pisces312/StreamClip)](https://github.com/pisces312/StreamClip/releases)
-[![License](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 ---
 
@@ -32,7 +32,7 @@
 
 - **MediaCodec 硬编码** — 利用手机 GPU 编解码器，速度极快
 - **H.264 / H.265 双支持** — 根据需求选择兼容性或压缩率
-- **软硬编码自由切换** — 硬编码失败自动回退软编码
+- **两个版本** — 标准版仅硬编码（Apache-2.0）；GPL 版另含 x264 / x265 软编码
 - **压缩后元数据仍在** — 拍摄时间、GPS 等关键信息不丢失
 
 ---
@@ -44,7 +44,7 @@
 | 视频裁剪 | 选择时间范围，无损裁剪视频片段 |
 | 音频提取 | 从视频中提取音频，支持 AAC / MP3 / FLAC / WAV |
 | 视频合并 | 将多个视频按顺序拼接为一个文件 |
-| 视频压缩 | 硬编码 / 软编码可选，支持 H.264 / H.265 |
+| 视频压缩 | H.264 / H.265；标准版仅硬编码，GPL 版另含软编码 |
 | 自定义 FFmpeg | 输入任意 FFmpeg 参数，带实时日志输出 |
 
 ---
@@ -73,8 +73,8 @@
 
 ## 🏗 技术栈
 
-- Kotlin + Android SDK 35
-- FFmpeg-kit 6.0（arm64 自编译）
+- Kotlin + Android SDK 37
+- FFmpeg n9.0.2 + ffmpeg-kit-next（arm64 自编译；标准版 9.0.3 为 LGPL，GPL 版 9.0.2 含 x264/x265）
 - Material Design 3
 - ViewPager2 + TabLayout
 
@@ -84,11 +84,19 @@
 
 前往 [Releases](https://github.com/pisces312/StreamClip/releases) 下载预编译 APK。
 
+| 版本 | 文件 | 编码 | 许可 |
+|---|---|---|---|
+| 标准版（推荐） | `StreamClip-vX.Y.Z-apache-arm64-signed.apk` | 仅 MediaCodec 硬编码 | 源码 Apache-2.0；随包 FFmpeg / FFmpegKitNext / LAME / libiconv 为 LGPL |
+| GPL 版 | `StreamClip-vX.Y.Z-gpl-arm64-signed.apk` | 硬编码 + x264 / x265 软编码 | 整包按 GPL-3.0 分发 |
+
+两版同包名、同一签名，不能并存安装（后装者覆盖前者，本地数据保留）。
+
 ```bash
-./gradlew assembleRelease
+./scripts/build.sh release apache   # 标准版（默认）
+./scripts/build.sh release gpl      # GPL 版
 ```
 
-需要配置签名环境变量：`KEY_ALIAS`、`KEY_PASSWORD`、`KEY_STORE`、`KEY_STORE_PASSWORD`
+需要配置签名环境变量：`KEY_STORE_PASSWORD`（`KEY_ALIAS` 默认 `pisces312`）
 
 ---
 
@@ -96,6 +104,7 @@
 
 | 版本 | 更新内容 |
 |---|---|
+| **v2.4.0** | 双版本：标准版（Apache-2.0，仅硬编码）+ GPL 版（软硬编，x264/x265） |
 | **v1.3.1** | 批处理队列、帧率控制、双语 README |
 | **v1.3.0** | 自定义 FFmpeg 命令页面、GPS 元数据修复 |
 | **v1.2.0** | 视频压缩（硬编码+软编码）、GPS 元数据保留、捐赠功能 |
@@ -127,4 +136,9 @@
 
 ## 📄 许可
 
-[GPL-3.0](LICENSE)
+应用源码以 [Apache-2.0](LICENSE) 发布。
+
+- **标准版（`apache`）**：仅硬编码，依赖 LGPL 版 ffmpeg-kit-next 9.0.3，不含任何 GPL 组件。
+- **GPL 版（`gpl`）**：链接 x264 / x265 / FFmpeg，整包按 GPL-3.0 分发；义务与对应源码见 [GPL_COMPLIANCE.md](GPL_COMPLIANCE.md)。
+
+已发布的旧版本（≤ 2.3.1）保持 GPL-3.0，其既有授权不可撤回。

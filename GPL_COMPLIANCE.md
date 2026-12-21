@@ -1,14 +1,19 @@
 # GPL 合规声明
 
+> **适用范围：仅 `gpl` flavor（`versionName` 带 `-gpl` 后缀，含 x264/x265 软硬编）。**
+> 仓库源码本身以 Apache-2.0 发布（见 [LICENSE](LICENSE)）；默认的 `apache` flavor 仅含
+> MediaCodec 硬编码与 LGPL 组件，不适用本文件的 GPL 义务。`gpl` flavor 的 APK 因链接
+> x264/x265/FFmpeg，整体作为 GPL-3.0 组合作品分发。
+
 **轻剪辑 (StreamClip)** 是一个基于 FFmpeg 的 Android 视频处理应用。
 
 ## 许可证
 
-本应用整体以 **GNU General Public License v3.0 (GPL-3.0)** 发布。
+`gpl` flavor 的二进制（APK）整体以 **GNU General Public License v3.0 (GPL-3.0)** 分发。
 
 ```
 StreamClip - Android video processing app based on FFmpeg
-Copyright (C) 2025 pisces312
+Copyright (C) 2025-2026 pisces312
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -16,11 +21,12 @@ the Free Software Foundation, either version 3 of the License, or
 (at your option) any later version.
 ```
 
-完整许可证文本见 [LICENSE](LICENSE) 文件。
+组合中的 GPL-3.0 完整文本见 [LICENSE.GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.txt)（与 APK 内
+`res/raw/license_ffmpeg.txt` 相同）；仓库根 [LICENSE](LICENSE) 为应用源码的 Apache-2.0 文本。
 
 ## 开源组件
 
-本应用打包了以下开源组件。**版本号与 `app/src/main/java/com/pisces312/streamclip/util/OssComponents.kt` 及 App 内「关于 → 开源许可」保持一致**，升级依赖时三处同步。
+本应用打包了以下开源组件。**版本号与 `app/src/gpl/java/com/pisces312/streamclip/flavor/EditionImpl.kt` 及 App 内「关于 → 开源许可」保持一致**，升级依赖时三处同步。
 
 ### 原生层（编入 `libffmpegkit.so` / `libav*.so`）
 
