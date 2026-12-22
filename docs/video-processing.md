@@ -3,13 +3,16 @@
 ## 探测、裁剪和合并
 
 - `FFmpegService.probeMediaInfo()` 调用 ffprobe，`MediaProbeParser` 将流和格式 JSON 映射到 `MediaInfo`，并从容器读取 `mdta`。色彩矩阵的 JSON 字段为 `color_space`，字段缺失或为 `unknown` 时按空值处理。
-- 视频信息取 ffprobe 返回的首条视频流。若输入的封面流排在主画面之前，信息卡可能读到封面的尺寸和编码。压缩页的拍摄日期取格式标签 `creation_time`。当前 `MediaInfo.fileCreationTime` 也返回这一标签，界面上的文件创建日期可能和拍摄日期相同。
+- 视频信息取 ffprobe 返回的第一条非封面视频流。压缩页的拍摄日期取格式标签 `creation_time`。当前 `MediaInfo.fileCreationTime` 也返回这一标签，界面上的文件创建日期可能和拍摄日期相同。
 - 裁剪走 `-c copy -map_metadata 0 -f mov`。合并走 concat demuxer 和流复制，再尝试用首个输入的格式标签重新封装。两条路径均未实现厂商 `mdta` box 移植。
 
 ## 压缩、缩放与旋转
 
 `CompressConfig` 生成命令，`CompressFragment` 和 `BatchTaskService` 负责 FFmpeg 成功后的容器处理。
 
+- 确认源视频是 8-bit 4:2:0 且未标记为 HDR 时，MediaCodec 先用 `yuv420p`。编码器配置失败时用 `nv12` 重试一次。其他输入用 `-pix_fmt +<源像素格式>` 和 `format` 滤镜锁定格式，无法探测时用 `-pix_fmt +`。编码器不支持该格式时任务失败，以免 FFmpeg 自动降低位深或色度采样。
+- 单项和批量压缩共用重试逻辑。批量仍可将其他失败按原命令重试一次。取消会结束对应任务的 FFmpeg 会话和待执行的重试。FFmpeg 写入同目录临时文件，编码成功后才发布输出。
+- 压缩显式映射探测到的主视频流。启用音频时映射所有音轨，无音轨的输入也可压缩。「复制」按原样复制各音轨，选择其他音频编码器时对每条音轨应用设置。
 - 选择原始分辨率时不加缩放滤镜。1.5×、2.25×、3× 选项按输入编码尺寸缩放并向下对齐至偶数。`scale=trunc(iw/factor/2)*2:trunc(ih/factor/2)*2` 避免 MediaCodec 收到奇数宽高。例如 720×1582 缩小 2.25× 为 320×702。
 - 单选 UI 根据 `MediaInfo.displayWidth` / `displayHeight` 预览缩放尺寸。多选按各自的输入尺寸处理，UI 只显示倍率与近似比例。
 - `-noautorotate` 保持输入像素方向。FFmpeg 重编码路径不会像流复制一样转带 display matrix，所以选择“保持不变”时用 `Mp4RotationUtils.copyRotation()` 恢复源矩阵。90°、180°、270° 用 `setRotation()` 写矩阵。0° 当前直接返回成功，依赖重编码后的默认单位矩阵。
@@ -34,6 +37,7 @@
 
 - 跑 `:app:testApacheDebugUnitTest` 与 `:app:testGplDebugUnitTest`，重点关注 `Mp4RotationUtilsTest`、`Mp4MetadataUtilsTest`、`Mp4ColorTagTest`、`MediaProbeParserTest`、`MediaInfoColorTest` 和 `CompressConfigTest`。
 - 真机比较单项与批量压缩的方向、缩略图、拍摄时间和容器标签。覆盖竖拍源文件、`moov` 在 64 位 `mdat` 之后的文件，以及 `colr` 和 VUI 不一致的素材。验证信息卡时也可用一份内嵌封面与实际画面尺寸不同的素材。
+- 用双音轨素材核对音轨数量和语言标签。用 10-bit SDR 与 HDR 素材核对输出位深或明确的失败结果。MediaCodec 兼容性回归覆盖首次配置失败、NV12 重试和取消。
 - 手动复核可准备 `test_data/neg90_mdat32.mp4` 和 `test_data/neg90_mdat64_raw.mp4`。前者为前置 `moov` 加 32 位 `mdat`，后者为 64 位 `mdat` 加后置 `moov`。Windows 上可先按下面的命令流复制裁出样本。
 
 ```powershell

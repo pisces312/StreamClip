@@ -14,17 +14,14 @@ data class CompressConfig(
     val isHardware: Boolean = true,
     val copyMetadata: Boolean = true   // Copy all metadata from source
 ) : java.io.Serializable {
-    /**
-     * @param colorTransfer `color_transfer` from probe (`bt709`, `arib-std-b67`, `smpte2084`, ...),
-     *        empty when unknown. Only used to detect HDR — see the note inside about why no colour
-     *        tag is written to the output.
-     */
+    internal fun canRetryWithNv12(source: VideoStreamInfo?): Boolean =
+        isHardware && source?.pixelFormat in EIGHT_BIT_420_FORMATS && !isHdrTransfer(source?.colorTransfer)
+
     fun toFFmpegCommand(
         inputPath: String,
         outputPath: String,
-        sourceWidth: Int = 1920,
-        sourceHeight: Int = 1080,
-        colorTransfer: String = ""
+        source: VideoStreamInfo? = null,
+        retryWithNv12: Boolean = false
     ): String {
         val cmd = StringBuilder("-y ")
 
@@ -36,6 +33,8 @@ data class CompressConfig(
         cmd.append("-noautorotate ")
 
         cmd.append("-i \"$inputPath\" ")
+        val streamIndex = source?.streamIndex ?: -1
+        cmd.append(if (streamIndex >= 0) "-map 0:$streamIndex " else "-map 0:V:0 ")
 
         // Copy all metadata from source (global + per-stream/chapter)
         if (copyMetadata) {
@@ -46,7 +45,7 @@ data class CompressConfig(
         // FFmpeg 6.0+ (ffmpeg-kit 8.1) does not support -metadata rotate or -display_rotation for output.
         // See Mp4RotationUtils.setRotation() called after ffmpeg completes.
 
-        val isHdr = colorTransfer == "arib-std-b67" || colorTransfer == "smpte2084"
+        val isHdr = isHdrTransfer(source?.colorTransfer)
 
         // Colour tags are deliberately NOT forced here.
         //
@@ -69,18 +68,22 @@ data class CompressConfig(
         // If colour tags ever must be forced, use
         // `-vf setparams=color_primaries=…:color_trc=…:colorspace=…:range=…` instead.
 
-        if (isHdr) {
-
-            if (isHardware) {
-                cmd.append("-profile:v main10 ")
-                cmd.append("-metadata:s:v:0 hdr10=1 ")
-            } else {
-                cmd.append("-pix_fmt yuv420p10le ")
-            }
+        if (isHdr && encoder == "hevc_mediacodec" && source?.pixelFormat == "yuv420p10le") {
+            cmd.append("-profile:v main10 ")
         }
 
         // Video encoder
         cmd.append("-c:v $encoder ")
+
+        val sourceFormat = source?.pixelFormat.orEmpty().takeUnless { it == "unknown" }.orEmpty()
+        val allowHardwareConversion = canRetryWithNv12(source)
+        val pixelFormat = if (allowHardwareConversion) {
+            if (retryWithNv12) "nv12" else "yuv420p"
+        } else {
+            // '+' forbids FFmpeg from silently substituting an encoder-compatible format.
+            "+$sourceFormat"
+        }
+        cmd.append("-pix_fmt $pixelFormat ")
 
         // Rate control
         if (isHardware) {
@@ -99,6 +102,10 @@ data class CompressConfig(
                 filters.add("scale=trunc(iw/${scaleFactor.factor}/2)*2:trunc(ih/${scaleFactor.factor}/2)*2")
             }
         }
+        if (!allowHardwareConversion && sourceFormat.isNotEmpty()) {
+            // An explicit scale filter can still choose another format even with -pix_fmt +fmt.
+            filters.add("format=$sourceFormat")
+        }
 
         if (filters.isNotEmpty()) {
             cmd.append("-vf ${filters.joinToString(",")} ")
@@ -113,7 +120,7 @@ data class CompressConfig(
         if (audioEncoder == "none") {
             cmd.append("-an ")
         } else {
-            cmd.append("-c:a $audioEncoder ")
+            cmd.append("-map 0:a? -c:a $audioEncoder ")
             if (audioEncoder != "copy") {
                 if (audioBitrate != "copy") {
                     cmd.append("-b:a ${audioBitrate}k ")
@@ -142,6 +149,11 @@ data class CompressConfig(
             "h264_mediacodec" to "H.264 硬件",
             "hevc_mediacodec" to "H.265 硬件"
         )
+
+        private val EIGHT_BIT_420_FORMATS = setOf("yuv420p", "yuvj420p", "nv12", "nv21")
+
+        private fun isHdrTransfer(colorTransfer: String?): Boolean =
+            colorTransfer == "arib-std-b67" || colorTransfer == "smpte2084"
         // 软件编码器（libx264 / libx265）仅 gpl flavor 提供，见 src/gpl 的 CompressConfig.SW_ENCODERS
         
         val BITRATES = listOf(

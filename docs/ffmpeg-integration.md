@@ -24,7 +24,7 @@ StreamClip 2.4.0 起按 flavor 引入两份自编译的 ffmpeg-kit-next AAR（�
 
 ## 调用与取消
 
-- `FFmpegService.executeCommand()` 把 `FFmpegKit.executeAsync()` 包在可取消协程中。协程取消时按对应 session ID 调用 FFmpegKit 取消。
+- `FFmpegService.executeCommand()` 在协程中等待 FFmpegKit 异步会话。协程取消时只取消对应的会话，并在会话结束后让调用方清理输出。
 - `executeTrackedSync()` 用异步会话和 latch 同步等待，提供原始 `FFmpegSession` 并跟踪运行中的会话。需从后台线程调用，现有调用方为 `MetadataService`、`AudioEncoder` 和 `FFmpegWaveformLoader`。
 - `activeSessions` 跟踪活跃会话。`cancelCurrentSession()` 按启动先后取消最新的会话，批量任务并行于单任务时可能被全局取消按钮命中。
 - `FFmpegService.probeMediaInfo()` 用 `FFprobeKit.execute()` 同步探测，JSON 映射与容器读取由 `MediaProbeParser` 负责。旋转与容器标签约束见 [视频处理与元数据](video-processing.md)。

@@ -235,7 +235,7 @@ class MediaProbeParserTest {
             {"streams":[
               {"index":0,"codec_type":"video","codec_name":"mjpeg","width":160,"height":90,
                "disposition":{"default":0,"attached_pic":1}},
-              {"index":1,"codec_type":"video","codec_name":"h264","width":1280,"height":720,
+              {"index":1,"codec_type":"video","codec_name":"h264","width":1280,"height":720,"pix_fmt":"yuv420p",
                "disposition":{"default":1,"attached_pic":0}}
             ]}
             """.trimIndent()
@@ -243,6 +243,8 @@ class MediaProbeParserTest {
 
         assertEquals("h264", info.videoCodec)
         assertEquals(1280, info.width)
+        assertEquals(1, info.video?.streamIndex)
+        assertEquals("yuv420p", info.pixelFormat)
         assertEquals(0, info.coverStreamIndex)
         assertEquals("mjpeg", info.coverCodec)
     }

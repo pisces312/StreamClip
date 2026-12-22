@@ -66,7 +66,8 @@ internal object MediaProbeParser {
                             colorTransfer = tag(s, "color_transfer"),
                             // ffprobe's key is `color_space`. Reading `colorspace` compiles and
                             // silently returns "" — the "色彩空间" row then never renders.
-                            colorSpace = tag(s, "color_space")
+                            colorSpace = tag(s, "color_space"),
+                            streamIndex = s.optInt("index", -1)
                         )
                     }
                 }

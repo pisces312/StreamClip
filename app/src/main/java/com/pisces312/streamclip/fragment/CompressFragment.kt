@@ -6,8 +6,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowManager
@@ -22,6 +20,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.pisces312.streamclip.databinding.FragmentCompressBinding
 import com.pisces312.streamclip.model.CompressConfig
+import com.pisces312.streamclip.model.MediaInfo
 import com.pisces312.streamclip.model.toTaskConfig
 import com.pisces312.streamclip.service.FFmpegService
 import com.pisces312.streamclip.adapter.FfmpegLogAdapter
@@ -31,8 +30,10 @@ import com.pisces312.streamclip.util.LogCollector
 import com.pisces312.streamclip.util.Mp4MetadataUtils
 import com.pisces312.streamclip.util.Mp4RotationUtils
 import com.pisces312.streamclip.util.SettingsManager
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -46,13 +47,14 @@ class CompressFragment : Fragment() {
         fun addLog(log: FFmpegService.LogLine)
         fun onComplete(success: Boolean)
         fun updateProgress(progress: FFmpegService.Progress)
+        fun setCommand(command: String)
         var onCancel: (() -> Unit)?
     }
 
     private var _binding: FragmentCompressBinding? = null
     private val binding get() = _binding!!
     private var videoPath: String? = null
-    private var originalVideoInfo: com.pisces312.streamclip.model.MediaInfo? = null
+    private var originalVideoProbe: Deferred<MediaInfo?>? = null
     private var inputVideoUri: Uri? = null
     private var lastOutputPath: String? = null
     private var isHardwareTab = true
@@ -104,7 +106,7 @@ class CompressFragment : Fragment() {
         if (result.resultCode == Activity.RESULT_OK) {
             // Clear previous selection and info when starting new batch
             videoPath = null
-            originalVideoInfo = null
+            originalVideoProbe = null
             inputVideoUri = null
             lastOutputPath = null
             binding.cardOriginalInfo.visibility = View.GONE
@@ -330,24 +332,21 @@ class CompressFragment : Fragment() {
             SettingsManager.setLastVideoDir(requireContext(), uri)
             sourceFileTimes = FileUtils.readFileTimes(path)
 
-            // Probe and display original video info
-            lifecycleScope.launch(Dispatchers.IO) {
-                val info = FFmpegService.probeMediaInfo(path)
-                withContext(Dispatchers.Main) {
-                    if (info != null) {
-                        originalVideoInfo = info
-                        showVideoInfoCard(
-                            card = binding.cardOriginalInfo,
-                            title = binding.tvOriginalInfoTitle,
-                            infoView = binding.tvOriginalInfo,
-                            info = info
-                        )
-                        binding.rowOriginalActions.visibility = View.VISIBLE
-                        // Update resolution spinners based on source video
-                        updateResolutionOptions(info)
-
-                    }
-                }
+            binding.cardOriginalInfo.visibility = View.GONE
+            val scope = viewLifecycleOwner.lifecycleScope
+            val probe = scope.async(Dispatchers.IO) { FFmpegService.probeMediaInfo(path) }
+            originalVideoProbe = probe
+            scope.launch {
+                val info = probe.await()
+                if (originalVideoProbe !== probe || info == null) return@launch
+                showVideoInfoCard(
+                    card = binding.cardOriginalInfo,
+                    title = binding.tvOriginalInfoTitle,
+                    infoView = binding.tvOriginalInfo,
+                    info = info
+                )
+                binding.rowOriginalActions.visibility = View.VISIBLE
+                updateResolutionOptions(info)
             }
         } else {
             Toast.makeText(requireContext(), getString(R.string.cannot_get_path), Toast.LENGTH_SHORT).show()
@@ -579,63 +578,52 @@ class CompressFragment : Fragment() {
         binding.tvProgress.text = getString(R.string.compressing)
         binding.btnCompress.isEnabled = false
 
-        if (SettingsManager.isKeepScreenOn(requireContext())) {
-            requireActivity().window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        }
+        val window = requireActivity().window
+        val keepScreenOn = SettingsManager.isKeepScreenOn(requireContext())
+        if (keepScreenOn) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
-        // Only HDR detection needs a probe value; colour tags themselves are left to the encoder
-        // (see the note in CompressConfig.toFFmpegCommand).
-        val colorTransfer = originalVideoInfo?.colorTransfer.orEmpty()
-        val sourceW = originalVideoInfo?.displayWidth ?: 1920
-        val sourceH = originalVideoInfo?.displayHeight ?: 1080
-        val logDialog = showFfmpegLogDialog(config.toFFmpegCommand(path, outPath, sourceW, sourceH, colorTransfer))
-
-        val compressJob = viewLifecycleOwner.lifecycleScope.launch {
-            val totalTimeMs = originalVideoInfo?.durationMs ?: -1L
-            val command = config.toFFmpegCommand(path, outPath, sourceW, sourceH, colorTransfer)
-            LogCollector.d("Compress", "Command: $command")
-
-            logDialog.onCancel = {
-                FFmpegService.cancelCurrentSession()
-            }
-
-            val result = FFmpegService.executeCommand(
-                command,
-                outPath,
-                totalTimeMs = totalTimeMs,
-                onProgress = { progress ->
-                    viewLifecycleOwner.lifecycleScope.launch(Dispatchers.Main) {
-                        if (_binding == null) return@launch
-                        binding.progressBar.progress = progress.percent
-                        binding.tvProgress.text = "${progress.percent}%"
-                        logDialog.updateProgress(progress)
+        val probe = originalVideoProbe
+        val inputFileTimes = sourceFileTimes
+        val logDialog = showFfmpegLogDialog()
+        val compressJob = viewLifecycleOwner.lifecycleScope.launch(start = CoroutineStart.LAZY) {
+            var success = false
+            var acceptingUpdates = true
+            try {
+                val sourceInfo = probe?.await()
+                val totalTimeMs = sourceInfo?.durationMs ?: -1L
+                val finalResult = FFmpegService.executeCompression(
+                    config = config,
+                    inputPath = path,
+                    outputPath = outPath,
+                    source = sourceInfo,
+                    onCommand = { logDialog.setCommand(it) },
+                    onProgress = { progress ->
+                        launch {
+                            if (!acceptingUpdates) return@launch
+                            binding.progressBar.progress = progress.percent
+                            binding.tvProgress.text = "${progress.percent}%"
+                            logDialog.updateProgress(progress)
+                        }
+                    },
+                    onLog = { logLine ->
+                        launch {
+                            if (acceptingUpdates) logDialog.addLog(logLine)
+                        }
                     }
-                },
-                onLog = { logLine ->
-                    viewLifecycleOwner.lifecycleScope.launch(Dispatchers.Main) {
-                        if (_binding == null) return@launch
-                        logDialog.addLog(logLine)
-                    }
-                }
-            )
-
-            withContext(Dispatchers.Main) {
-                binding.progressBar.visibility = View.GONE
-                binding.tvProgress.visibility = View.GONE
-                binding.btnCompress.isEnabled = true
-                binding.progressBar.progress = 100
-                requireActivity().window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                logDialog.updateProgress(
-                    FFmpegService.Progress(
-                        percent = 100,
-                        processedTimeMs = totalTimeMs.coerceAtLeast(0),
-                        totalTimeMs = totalTimeMs,
-                        outputSizeBytes = java.io.File(outPath).length()
-                    )
                 )
-                logDialog.onComplete(result.success)
 
-                if (result.success) {
+                success = finalResult.success
+                if (success) {
+                    logDialog.updateProgress(
+                        FFmpegService.Progress(
+                            percent = 100,
+                            processedTimeMs = totalTimeMs.coerceAtLeast(0),
+                            totalTimeMs = totalTimeMs,
+                            outputSizeBytes = java.io.File(outPath).length()
+                        )
+                    )
+                }
+                if (finalResult.success) {
                     // Apply rotation by modifying MP4 tkhd display matrix (ffmpeg 6.0 can't do this via CLI)
                     // With -noautorotate, pixels stay in original orientation and tkhd controls display.
                     // config.rotation >= 0 means user explicitly chose a rotation — overwrite tkhd.
@@ -674,11 +662,11 @@ class CompressFragment : Fragment() {
                     val outFileName = outPath.substring(outPath.lastIndexOf('/') + 1)
                     lastOutputPath = outPath
                     FileUtils.scanFile(requireContext(), java.io.File(outPath))
-                    val shootingDate = originalVideoInfo?.creationTime.orEmpty()
+                    val shootingDate = sourceInfo?.creationTime.orEmpty()
                     if (shootingDate.isNotEmpty()) {
                         FileUtils.applyShootingDate(outPath, shootingDate)
                     } else {
-                        sourceFileTimes?.let { (creation, modified) ->
+                        inputFileTimes?.let { (creation, modified) ->
                             FileUtils.applyFileTimes(outPath, creation, modified)
                         }
                     }
@@ -700,11 +688,24 @@ class CompressFragment : Fragment() {
                     }
 
                     Toast.makeText(requireContext(), getString(R.string.compress_complete, outFileName), Toast.LENGTH_LONG).show()
+                } else if (finalResult.isCancelled) {
+                    logDialog.addLog(FFmpegService.LogLine(getString(R.string.cancelled)))
                 } else {
-                    Toast.makeText(requireContext(), getString(R.string.compress_failed, result.error), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), getString(R.string.compress_failed, finalResult.error), Toast.LENGTH_SHORT).show()
                 }
+            } finally {
+                acceptingUpdates = false
+                if (keepScreenOn) window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                _binding?.let {
+                    it.progressBar.visibility = View.GONE
+                    it.tvProgress.visibility = View.GONE
+                    it.btnCompress.isEnabled = true
+                }
+                logDialog.onComplete(success)
             }
         }
+        logDialog.onCancel = { compressJob.cancel() }
+        compressJob.start()
     }
 
     private fun buildConfig(): CompressConfig {
@@ -737,7 +738,7 @@ class CompressFragment : Fragment() {
         _binding = null
     }
 
-    private fun showFfmpegLogDialog(command: String, totalTimeMs: Long = -1): FfmpegLogDialog {
+    private fun showFfmpegLogDialog(totalTimeMs: Long = -1): FfmpegLogDialog {
         val dialogView = layoutInflater.inflate(com.pisces312.streamclip.R.layout.dialog_ffmpeg_log, null)
         val tvCommand = dialogView.findViewById<TextView>(com.pisces312.streamclip.R.id.tvCommand)
         val tvLogs = dialogView.findViewById<TextView>(com.pisces312.streamclip.R.id.tvLogs)
@@ -748,7 +749,7 @@ class CompressFragment : Fragment() {
         val tvTimeInfo = dialogView.findViewById<TextView>(com.pisces312.streamclip.R.id.tvTimeInfo)
         val tvOutputSize = dialogView.findViewById<TextView>(com.pisces312.streamclip.R.id.tvOutputSize)
 
-        tvCommand.text = command
+        var currentCommand = ""
 
         val dialog = androidx.appcompat.app.AlertDialog.Builder(requireContext())
             .setView(dialogView)
@@ -760,27 +761,19 @@ class CompressFragment : Fragment() {
 
         btnCopy.setOnClickListener {
             val clipboard = requireContext().getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-            val clip = android.content.ClipData.newPlainText("FFmpeg Log", "Command:\n$command\n\nLogs:\n$logBuilder")
+            val clip = android.content.ClipData.newPlainText("FFmpeg Log", "Command:\n$currentCommand\n\nLogs:\n$logBuilder")
             clipboard.setPrimaryClip(clip)
             Toast.makeText(requireContext(), getString(R.string.copied_to_clipboard), Toast.LENGTH_SHORT).show()
         }
 
         var onCancelCallback: (() -> Unit)? = null
-        val cancelHandler = Handler(Looper.getMainLooper())
         btnCancel.setOnClickListener {
             val callback = onCancelCallback
             if (callback != null) {
-                // Task is running — cancel it
-                callback()
                 onCancelCallback = null
                 btnCancel.isEnabled = false
                 btnCancel.text = getString(R.string.cancelling)
-                cancelHandler.postDelayed({
-                    if (dialog.isShowing) {
-                        btnCancel.isEnabled = true
-                        btnCancel.text = getString(R.string.close)
-                    }
-                }, 500)
+                callback()
             } else {
                 // Task is done — dismiss dialog
                 dialog.dismiss()
@@ -807,6 +800,10 @@ class CompressFragment : Fragment() {
             override var onCancel: (() -> Unit)?
                 get() = onCancelCallback
                 set(value) { onCancelCallback = value }
+            override fun setCommand(command: String) {
+                currentCommand = command
+                tvCommand.text = command
+            }
             override fun updateProgress(progress: FFmpegService.Progress) {
                 // percent 为 -1 表示未知总时长
                 if (progress.percent >= 0) {

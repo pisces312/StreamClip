@@ -177,7 +177,8 @@ data class VideoStreamInfo(
     val rotation: Int = 0,
     val colorPrimaries: String = "",
     val colorTransfer: String = "",
-    val colorSpace: String = ""
+    val colorSpace: String = "",
+    val streamIndex: Int = -1
 )
 
 data class AudioStreamInfo(

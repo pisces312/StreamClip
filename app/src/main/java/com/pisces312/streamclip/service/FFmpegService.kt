@@ -2,17 +2,28 @@ package com.pisces312.streamclip.service
 
 import android.content.Context
 import com.arthenica.ffmpegkit.FFmpegKit
+import com.arthenica.ffmpegkit.FFmpegKitConfig
 import com.arthenica.ffmpegkit.FFmpegSession
 import com.arthenica.ffmpegkit.FFprobeKit
 import com.arthenica.ffmpegkit.ReturnCode
+import com.arthenica.ffmpegkit.SessionState
 import com.arthenica.ffmpegkit.StatisticsCallback
+import com.pisces312.streamclip.model.CompressConfig
 import com.pisces312.streamclip.util.LogCollector
 import com.pisces312.streamclip.model.MediaInfo
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
-import kotlin.coroutines.resume
+import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 
 object FFmpegService {
 
@@ -29,8 +40,7 @@ object FFmpegService {
      * single-task cancel buttons are pressed for the task the user just started
      * in that tab. Known limitation (same as the old behavior): if a batch task
      * started after the user's manual task, the batch session is the most recent
-     * one. Batch-side cancellation is precise — it goes through coroutine job
-     * cancellation + invokeOnCancellation, which targets its own session id.
+     * one. Video compression cancels its own coroutine and session id.
      */
     private val activeSessions =
         java.util.concurrent.ConcurrentHashMap<Long, Long>()
@@ -47,7 +57,8 @@ object FFmpegService {
     data class Result(
         val success: Boolean,
         val outputPath: String? = null,
-        val error: String? = null
+        val error: String? = null,
+        val isCancelled: Boolean = false
     )
 
     data class Progress(
@@ -62,6 +73,67 @@ object FFmpegService {
         val text: String,
         val isError: Boolean = false
     )
+
+    suspend fun executeCompression(
+        config: CompressConfig,
+        inputPath: String,
+        outputPath: String,
+        source: MediaInfo?,
+        retryOtherErrors: Boolean = false,
+        onCommand: ((String) -> Unit)? = null,
+        onProgress: ((Progress) -> Unit)? = null,
+        onLog: ((LogLine) -> Unit)? = null
+    ): Result {
+        val outputFile = File(outputPath).absoluteFile
+        val workingFile = try {
+            File.createTempFile(".streamclip-", ".tmp", outputFile.parentFile)
+        } catch (e: IOException) {
+            return Result(success = false, error = e.message)
+        }
+        try {
+            val result = runCompressionAttempts(config.canRetryWithNv12(source?.video), retryOtherErrors) { retryWithNv12 ->
+                val command = config.toFFmpegCommand(inputPath, workingFile.path, source?.video, retryWithNv12)
+                if (retryWithNv12) {
+                    val message = "MediaCodec configure failed, retrying with -pix_fmt nv12"
+                    LogCollector.i("FFmpegService", message)
+                    onLog?.invoke(LogLine(message))
+                }
+                onCommand?.invoke(command)
+                onProgress?.invoke(Progress())
+                executeCommand(command, workingFile.path, source?.durationMs ?: -1L, onProgress, onLog)
+            }
+            if (!result.success) return result
+
+            currentCoroutineContext().ensureActive()
+            Files.move(workingFile.toPath(), outputFile.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+            return result.copy(outputPath = outputPath)
+        } catch (e: IOException) {
+            return Result(success = false, error = e.message)
+        } finally {
+            workingFile.delete()
+        }
+    }
+
+    internal suspend fun runCompressionAttempts(
+        canRetryWithNv12: Boolean,
+        retryOtherErrors: Boolean,
+        execute: suspend (retryWithNv12: Boolean) -> Result
+    ): Result {
+        currentCoroutineContext().ensureActive()
+        val result = execute(false)
+        if (result.success || result.isCancelled) return result
+
+        val retryWithNv12 = canRetryWithNv12 && result.error?.lineSequence()?.any { entry ->
+            val line = entry.trimStart()
+            (line.startsWith("[h264_mediacodec @") || line.startsWith("[hevc_mediacodec @")) &&
+                line.contains("MediaCodec configure failed")
+        } == true
+        if (!retryWithNv12 && !retryOtherErrors) return result
+
+        if (retryOtherErrors) delay(1000L)
+        currentCoroutineContext().ensureActive()
+        return execute(retryWithNv12)
+    }
 
     /**
      * Probe all media info in a single ffprobe JSON call.
@@ -103,87 +175,67 @@ object FFmpegService {
         onProgress: ((Progress) -> Unit)? = null,
         onLog: ((LogLine) -> Unit)? = null
     ): Result = withContext(Dispatchers.IO) {
-        suspendCancellableCoroutine { continuation ->
-            LogCollector.i("FFmpegService", "Executing: $command")
-            val startTime = System.currentTimeMillis()
-
-            val session = if (onProgress != null || onLog != null) {
-                FFmpegKit.executeAsync(command, { session ->
-                    activeSessions.remove(session.getSessionId())
-                    val returnCode = session.getReturnCode()
-                    val success = ReturnCode.isSuccess(returnCode)
-                    val error = if (success) null else (session.getOutput().takeIf { it.isNotEmpty() } ?: "Unknown error")
-
-                    LogCollector.i("FFmpegService", "Completed: success=$success, code=$returnCode, error=$error")
-
-                    continuation.resume(
-                        Result(
-                            success = success,
-                            outputPath = outputPath,
-                            error = error
-                        )
-                    )
-                }, { log ->
-                    LogCollector.i("FFmpegService", log.message)
-                    onLog?.invoke(LogLine(log.message, false))
-                }, StatisticsCallback { statistics ->
-                    val time = statistics.time.toLong()
-                    if (time > 0) {
-                        val percent = if (totalTimeMs > 0) {
-                            ((time.toDouble() / totalTimeMs) * 100).toInt().coerceIn(0, 100)
-                        } else {
-                            -1
-                        }
-
-                        val elapsedMs = System.currentTimeMillis() - startTime
-                        val estimatedRemainingMs = if (percent > 0 && percent < 100) {
-                            (elapsedMs / percent.toDouble() * (100 - percent)).toLong()
-                        } else {
-                            -1
-                        }
-
-                        val outputSize = if (outputPath != null) {
-                            try {
-                                java.io.File(outputPath).length()
-                            } catch (e: Exception) {
-                                0L
-                            }
-                        } else 0L
-
-                        onProgress?.invoke(Progress(
+        val completion = CompletableDeferred<Result>()
+        LogCollector.i("FFmpegService", "Executing: $command")
+        val startTime = System.currentTimeMillis()
+        val statisticsCallback = onProgress?.let { reportProgress ->
+            StatisticsCallback { statistics ->
+                val time = statistics.time.toLong()
+                if (time > 0) {
+                    val percent = if (totalTimeMs > 0) {
+                        ((time.toDouble() / totalTimeMs) * 100).toInt().coerceIn(0, 100)
+                    } else {
+                        -1
+                    }
+                    reportProgress(
+                        Progress(
                             percent = percent,
                             processedTimeMs = time,
                             totalTimeMs = totalTimeMs,
-                            outputSizeBytes = outputSize,
+                            outputSizeBytes = outputPath?.let { File(it).length() } ?: 0L,
                             message = "Processing: ${time}ms"
-                        ))
-                    }
-                })
-            } else {
-                FFmpegKit.executeAsync(command, { session ->
-                    activeSessions.remove(session.getSessionId())
-                    val returnCode = session.getReturnCode()
-                    val success = ReturnCode.isSuccess(returnCode)
-                    val error = if (success) null else (session.getOutput().takeIf { it.isNotEmpty() } ?: "Unknown error")
-
-                    LogCollector.i("FFmpegService", "Completed: success=$success, code=$returnCode, error=$error")
-
-                    continuation.resume(
-                        Result(
-                            success = success,
-                            outputPath = outputPath,
-                            error = error
                         )
                     )
-                })
+                }
             }
+        }
+        val session = FFmpegSession.create(
+            FFmpegKitConfig.parseArguments(command),
+            { finished ->
+                activeSessions.remove(finished.getSessionId())
+                val returnCode = finished.getReturnCode()
+                val success = ReturnCode.isSuccess(returnCode)
+                val error = if (success) null else finished.getOutput().ifEmpty { "Unknown error" }
 
-            activeSessions[session.getSessionId()] = System.currentTimeMillis()
+                LogCollector.i("FFmpegService", "Completed: success=$success, code=$returnCode, error=$error")
+                completion.complete(Result(success, outputPath, error, ReturnCode.isCancel(returnCode)))
+            },
+            if (onLog != null || onProgress != null) {
+                { log ->
+                    LogCollector.i("FFmpegService", log.message)
+                    onLog?.invoke(LogLine(log.message))
+                }
+            } else null,
+            statisticsCallback
+        )
 
-            continuation.invokeOnCancellation {
-                FFmpegKit.cancel(session.getSessionId())
-                activeSessions.remove(session.getSessionId())
+        val sessionId = session.getSessionId()
+        activeSessions[sessionId] = startTime
+        try {
+            FFmpegKitConfig.asyncFFmpegExecute(session)
+            completion.await()
+        } catch (e: CancellationException) {
+            // The native session may still be queued when its job is cancelled. Wait for its
+            // completion callback before callers clean up the output, and cancel once it starts.
+            withContext(NonCancellable) {
+                while (!completion.isCompleted) {
+                    if (session.getState() == SessionState.RUNNING) FFmpegKit.cancel(sessionId)
+                    withTimeoutOrNull(50L) { completion.await() }
+                }
             }
+            throw e
+        } finally {
+            activeSessions.remove(sessionId)
         }
     }
 
