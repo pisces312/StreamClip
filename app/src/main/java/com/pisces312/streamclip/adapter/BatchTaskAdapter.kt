@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.pisces312.streamclip.databinding.ItemBatchTaskBinding
 import com.pisces312.streamclip.model.BatchTaskItem
 import com.pisces312.streamclip.model.TaskStatus
+import com.pisces312.streamclip.util.FileUtils
 import java.io.File
 
 class BatchTaskAdapter(
@@ -36,10 +37,20 @@ class BatchTaskAdapter(
 
         val ctx = holder.itemView.context
         binding.tvFileName.text = File(task.inputPath).name
-        binding.progressBar.progress = task.progress
+        binding.progressBar.isIndeterminate = task.progress < 0
+        binding.progressBar.progress = task.progress.coerceAtLeast(0)
         binding.tvStatus.text = when (task.status) {
             TaskStatus.PENDING -> ctx.getString(R.string.task_status_pending)
-            TaskStatus.RUNNING -> ctx.getString(R.string.task_status_running, task.progress)
+            TaskStatus.RUNNING -> buildString {
+                append(
+                    if (task.progress >= 0) ctx.getString(R.string.task_status_running, task.progress)
+                    else ctx.getString(R.string.batch_processing)
+                )
+                task.estimatedRemainingMs?.let {
+                    append(" · ")
+                    append(ctx.getString(R.string.batch_eta, FileUtils.formatDuration(it + 999)))
+                }
+            }
             TaskStatus.PAUSED -> ctx.getString(R.string.task_status_paused)
             TaskStatus.COMPLETED -> ctx.getString(R.string.task_status_completed)
             TaskStatus.FAILED -> ctx.getString(R.string.task_status_failed, task.errorMessage?.let { ": $it" } ?: "")

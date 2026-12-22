@@ -14,7 +14,8 @@ data class BatchTaskItem(
     val createdAt: Long = System.currentTimeMillis(),
     val startedAt: Long? = null,
     val completedAt: Long? = null,
-    val outputSizeBytes: Long = 0
+    val outputSizeBytes: Long = 0,
+    val estimatedRemainingMs: Long? = null
 ) : java.io.Serializable
 
 data class BatchSummary(

@@ -1,6 +1,6 @@
 # Termux + proot Ubuntu 构建
 
-历史可用环境是 Android arm64 手机、Termux 内的 Ubuntu 24.04 aarch64、AGP 8.9、Android platform 36 与社区 aarch64 build-tools。仓库当前使用 AGP 9.4.0、Gradle 9.6.1、daemon JDK 25、SDK 37。该组合已在 [DSH Go 的 proot Ubuntu 上验证 debug 构建和单测](build-on-dsh-go.md)，Termux 环境需核对下列工具路径。Windows 流程见 [构建与测试](build-and-test.md)。
+历史可用环境是 Android arm64 手机、Termux 内的 Ubuntu 24.04 aarch64、AGP 8.9、Android platform 36 与社区 aarch64 build-tools。仓库当前使用 AGP 9.4.0、Gradle 9.6.1、daemon JDK 25、SDK 37。该组合已在 DSH Go 的 proot Ubuntu 上验证 debug 构建和单测，Termux 环境需核对下列工具路径。Windows 流程见 [构建与测试](build-and-test.md)。
 
 ## 当前脚本前置条件
 

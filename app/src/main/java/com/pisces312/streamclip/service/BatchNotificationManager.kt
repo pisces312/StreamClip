@@ -12,6 +12,7 @@ import com.pisces312.streamclip.R
 import com.pisces312.streamclip.model.BatchSummary
 import com.pisces312.streamclip.model.BatchTaskItem
 import com.pisces312.streamclip.ui.BatchTaskActivity
+import com.pisces312.streamclip.util.FileUtils
 import java.io.File
 
 class BatchNotificationManager(private val context: Context) {
@@ -38,17 +39,11 @@ class BatchNotificationManager(private val context: Context) {
     }
 
     fun createForegroundNotification(title: String, content: String): Notification {
-        val pendingIntent = PendingIntent.getActivity(
-            context, 0,
-            Intent(context, BatchTaskActivity::class.java),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
         return NotificationCompat.Builder(context, CHANNEL_ID)
             .setContentTitle(title)
             .setContentText(content)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentIntent(pendingIntent)
+            .setContentIntent(queuePendingIntent())
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .build()
@@ -56,21 +51,33 @@ class BatchNotificationManager(private val context: Context) {
 
     fun updateProgress(
         currentTask: BatchTaskItem,
-        completedCount: Int,
-        totalCount: Int
+        summary: BatchSummary
     ) {
-        val fileName = File(currentTask.inputPath).name
+        val hasProgress = currentTask.progress >= 0
+        val content = buildString {
+            if (hasProgress) {
+                append(context.getString(R.string.batch_percent, currentTask.progress))
+                append(" · ")
+            }
+            currentTask.estimatedRemainingMs?.let {
+                append(context.getString(R.string.batch_eta, FileUtils.formatDuration(it + 999)))
+                append(" · ")
+            }
+            append(File(currentTask.inputPath).name)
+        }
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setContentTitle(
                 context.getString(
                     R.string.batch_processing_progress,
-                    completedCount + 1,
-                    totalCount
+                    summary.completed + summary.failed + summary.cancelled + 1,
+                    summary.total
                 )
             )
-            .setContentText(fileName)
+            .setContentText(content)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(content))
             .setSmallIcon(R.drawable.ic_notification)
-            .setProgress(100, currentTask.progress, false)
+            .setContentIntent(queuePendingIntent())
+            .setProgress(100, currentTask.progress.coerceAtLeast(0), !hasProgress)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .addAction(
@@ -103,17 +110,18 @@ class BatchNotificationManager(private val context: Context) {
             .setContentText(content)
             .setSmallIcon(R.drawable.ic_notification)
             .setAutoCancel(true)
-            .setContentIntent(
-                PendingIntent.getActivity(
-                    context, 0,
-                    Intent(context, BatchTaskActivity::class.java),
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                )
-            )
+            .setContentIntent(queuePendingIntent())
             .build()
 
         notificationManager.notify(BatchTaskService.NOTIFICATION_ID + 1, notification)
     }
+
+    private fun queuePendingIntent(): PendingIntent = PendingIntent.getActivity(
+        context, 0,
+        Intent(context, BatchTaskActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
 
     private fun createActionPendingIntent(action: String): PendingIntent {
         val intent = Intent(context, BatchTaskService::class.java).apply {

@@ -21,8 +21,10 @@ import com.pisces312.streamclip.util.LogCollector
 import com.pisces312.streamclip.util.OssComponent
 import com.pisces312.streamclip.util.OssComponents
 import com.google.android.material.tabs.TabLayoutMediator
+import com.google.android.material.color.MaterialColors
 import com.pisces312.streamclip.adapter.MainPagerAdapter
 import com.pisces312.streamclip.databinding.ActivityMainBinding
+import com.pisces312.streamclip.ui.BatchTaskActivity
 import com.pisces312.streamclip.util.TabOrderManager
 import androidx.viewpager2.widget.ViewPager2
 
@@ -51,6 +53,9 @@ class MainActivity : BaseActivity() {
         setupViewPager()
         setupTabLongPress()
         setupVersionDisplay()
+        binding.btnTaskQueue.setOnClickListener {
+            startActivity(Intent(this, BatchTaskActivity::class.java))
+        }
 
         // 检查是否有崩溃日志
         checkCrashLog()
@@ -238,7 +243,7 @@ class MainActivity : BaseActivity() {
             text = AFDIAN_URL
             textSize = 14f
             setTextIsSelectable(true)
-            setTextColor(androidx.core.content.ContextCompat.getColor(context, com.google.android.material.R.color.design_default_color_primary))
+            setTextColor(MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary))
             paint.isUnderlineText = true
             setPadding(0, 0, 0, 24)
             setOnClickListener {
@@ -323,7 +328,7 @@ class MainActivity : BaseActivity() {
         val githubLink = androidx.appcompat.widget.AppCompatTextView(this).apply {
             text = "GitHub: https://github.com/pisces312/StreamClip"
             setTextIsSelectable(true)
-            setTextColor(androidx.core.content.ContextCompat.getColor(context, com.google.android.material.R.color.design_default_color_primary))
+            setTextColor(MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary))
             paint.isUnderlineText = true
             setOnClickListener {
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/pisces312/StreamClip")))
@@ -459,7 +464,7 @@ class MainActivity : BaseActivity() {
             setPadding(48, 32, 48, 32)
         }
 
-        val linkColor = ContextCompat.getColor(this, com.google.android.material.R.color.design_default_color_primary)
+        val linkColor = MaterialColors.getColor(binding.root, androidx.appcompat.R.attr.colorPrimary)
 
         // 构建信息（Maven 坐标 / 提交号 / configure 开关）
         component.coordinate?.let { coordinate ->

@@ -59,8 +59,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            app:trackColor="@color/purple_500"
-            app:thumbColor="@color/purple_500"
+            app:trackColorActive="?attr/colorPrimary"
+            app:thumbColor="?attr/colorPrimary"
             app:tickVisible="false"
             app:values="@array/initial_slider_values" />
 

@@ -13,8 +13,6 @@ object TaskQueueManager {
     private val _taskFlow = MutableStateFlow<List<BatchTaskItem>>(emptyList())
     val taskFlow: StateFlow<List<BatchTaskItem>> = _taskFlow.asStateFlow()
 
-    val totalCount: Int get() { synchronized(this) { return allTasks.size } }
-    val completedCount: Int get() { synchronized(this) { return allTasks.count { it.value.status == TaskStatus.COMPLETED } } }
     val pendingCount: Int get() { synchronized(this) { return queue.size } }
 
     @Synchronized
@@ -41,11 +39,13 @@ object TaskQueueManager {
     fun hasPending(): Boolean = queue.isNotEmpty()
 
     @Synchronized
-    fun updateProgress(taskId: String, percent: Int) {
-        allTasks[taskId]?.let { task ->
-            allTasks[taskId] = task.copy(progress = percent.coerceIn(0, 100))
-            emitUpdate()
-        }
+    fun updateProgress(taskId: String, percent: Int, estimatedRemainingMs: Long? = null): BatchTaskItem? {
+        val task = allTasks[taskId] ?: return null
+        if (task.status != TaskStatus.RUNNING) return null
+        val updated = task.copy(progress = percent.coerceIn(-1, 100), estimatedRemainingMs = estimatedRemainingMs)
+        allTasks[taskId] = updated
+        emitUpdate()
+        return updated
     }
 
     fun markCompleted(taskId: String) {
@@ -69,6 +69,7 @@ object TaskQueueManager {
                 status = TaskStatus.COMPLETED,
                 completedAt = System.currentTimeMillis(),
                 progress = 100,
+                estimatedRemainingMs = null,
                 outputSizeBytes = outputSize
             )
             emitUpdate()
@@ -84,6 +85,7 @@ object TaskQueueManager {
             allTasks[taskId] = task.copy(
                 status = TaskStatus.FAILED,
                 completedAt = System.currentTimeMillis(),
+                estimatedRemainingMs = null,
                 errorMessage = error
             )
             emitUpdate()
@@ -98,7 +100,7 @@ object TaskQueueManager {
             // Also drop it from the pending queue, otherwise processQueue()
             // would still pick it up and overwrite the status back to RUNNING.
             queue.removeAll { it.id == taskId }
-            allTasks[taskId] = task.copy(status = TaskStatus.CANCELLED)
+            allTasks[taskId] = task.copy(status = TaskStatus.CANCELLED, estimatedRemainingMs = null)
             emitUpdate()
         }
     }

@@ -14,8 +14,8 @@
         android:background="@color/gray_700"
         app:tabMode="scrollable"
         app:tabTextColor="@color/white"
-        app:tabSelectedTextColor="@color/purple_500"
-        app:tabIndicatorColor="@color/purple_500"
+        app:tabSelectedTextColor="?attr/colorPrimary"
+        app:tabIndicatorColor="?attr/colorPrimary"
         app:tabTextAppearance="@style/TabTextTwoLine"
         app:tabPaddingStart="20dp"
         app:tabPaddingEnd="20dp" />
@@ -36,6 +36,13 @@
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
         android:gravity="center_vertical">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnTaskQueue"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/batch_tasks" />
 
         <TextView
             android:id="@+id/tvTabIndicator"

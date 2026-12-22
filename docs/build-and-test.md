@@ -22,7 +22,7 @@ $env:PATH = "$env:JAVA_HOME\bin;$env:ANDROID_HOME\platform-tools;$env:PATH"
 | compileSdk / targetSdk 37、minSdk 26、Java / Kotlin 目标 17 | [app/build.gradle.kts](../app/build.gradle.kts) |
 | Maven 镜像 | [settings.gradle.kts](../settings.gradle.kts) |
 
-`gradle-daemon-jvm.properties` 的版本要求优先于 `JAVA_HOME`。该文件没有工具链下载 URL，需要预装 JDK 25。工具链变更与 Android 17 运行时回归记录见 [2026-10 工具链升级记录](toolchain-upgrade-2026-10-agp94-gradle96-jdk25.md)。
+`gradle-daemon-jvm.properties` 的版本要求优先于 `JAVA_HOME`。该文件没有工具链下载 URL，需要预装 JDK 25。
 
 ## APK、AAB 与签名
 
@@ -32,7 +32,7 @@ $env:PATH = "$env:JAVA_HOME\bin;$env:ANDROID_HOME\platform-tools;$env:PATH"
 - Release APK 的对齐与签名参数见 [scripts/build.sh](../scripts/build.sh)（用法 `./scripts/build.sh [debug|release] [arm64] [apache|gpl] [--no-minify]`，默认 release apache）。脚本用本机 SDK 的 build-tools 34.0.0，读取 `KEY_STORE_PASSWORD`，`KEY_ALIAS` 默认 `pisces312`；产物在 `releases/StreamClip-vX.Y.Z-<flavor>-arm64-signed.apk`。可用同版本 build-tools 的 `apksigner verify --verbose <apk>` 核验签名。
 - [scripts/build.sh](../scripts/build.sh) 和 [scripts/build-aab.sh](../scripts/build-aab.sh) 从脚本目录解析项目根目录。也可通过 `adb -s <设备序列号> install -r <APK 路径>` 安装。构建并安装入口见 [scripts/build-and-push.sh](../scripts/build-and-push.sh)（同样接受 `apache|gpl`，按 flavor 匹配刚生成的 APK）。
 - Gradle 参数 `-PenableMinify=false -PenableShrinkResources=false` 可同时关闭 R8 和资源缩减。脚本传入的 `-PbuildAbi` 当前无 Gradle 配置读取，ABI 由 AAR 内容决定。
-- 手机上的构建入口与限制见 [Termux 构建](build-on-termux-ubuntu.md)和 [DSH Go 构建实测](build-on-dsh-go.md)。
+- 手机上的构建入口与限制见 [Termux 构建](build-on-termux-ubuntu.md)。
 
 ## 模拟器 UI 验证
 

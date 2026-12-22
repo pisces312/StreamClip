@@ -52,7 +52,6 @@ class TrimSeekBar @JvmOverloads constructor(
     private val touchSlop = dpToPx(20f)
 
     // 颜色（与布局中开始/结束时间标签文字颜色一致）
-    private val trackColor = ContextCompat.getColor(context, R.color.purple_500)
     private val trackBackgroundColor = ContextCompat.getColor(context, R.color.gray_600)
     private val markerColor = ContextCompat.getColor(context, R.color.white)
     private val selectedTrackColor = ContextCompat.getColor(context, R.color.teal_200)

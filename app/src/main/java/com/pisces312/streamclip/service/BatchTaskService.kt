@@ -128,11 +128,7 @@ class BatchTaskService : Service() {
             while (isRunning && TaskQueueManager.hasPending()) {
                 val task = TaskQueueManager.next() ?: break
 
-                notificationManager.updateProgress(
-                    currentTask = task,
-                    completedCount = TaskQueueManager.completedCount,
-                    totalCount = TaskQueueManager.totalCount
-                )
+                notificationManager.updateProgress(task, TaskQueueManager.getSummary())
 
                 // Launch task in a separate coroutine for cancellation support
                 val taskJob = serviceScope.launch(start = CoroutineStart.LAZY) {
@@ -183,12 +179,9 @@ class BatchTaskService : Service() {
             val info = FFmpegService.probeMediaInfo(task.inputPath)
             val sourceFileTimes = com.pisces312.streamclip.util.FileUtils.readFileTimes(task.inputPath)
             val onProgress: (FFmpegService.Progress) -> Unit = { progress ->
-                TaskQueueManager.updateProgress(task.id, progress.percent)
-                notificationManager.updateProgress(
-                    currentTask = task.copy(progress = progress.percent),
-                    completedCount = TaskQueueManager.completedCount,
-                    totalCount = TaskQueueManager.totalCount
-                )
+                TaskQueueManager.updateProgress(task.id, progress.percent, progress.estimatedRemainingMs)?.let {
+                    notificationManager.updateProgress(it, TaskQueueManager.getSummary())
+                }
             }
 
             val result = if (isCompression) {

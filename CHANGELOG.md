@@ -1,5 +1,14 @@
 # 轻剪辑 更新日志
 
+## [2.4.1] - 2026-12-22
+
+- 无损裁剪保留源视频的相机、镜头与容器色彩标签，合并沿用首段的标签。
+- 修复只裁尾时某些带 B 帧的视频丢失首个 GOP 的问题。
+- 提高暗色主题文字对比度，采用 Android 自适应桌面图标。
+- 主界面可重新打开任务队列，进度通知可跳转并显示百分比和当前任务预计剩余时间。
+- 日志页异步读取并按行显示，更新滚动到底部的图标。
+- 符合条件的 8-bit 4:2:0 视频在 MediaCodec 配置失败时改用 NV12 重试一次，避免对 HDR 或高位深输入自动降级。
+
 ## [2.4.0] - 2026-12-21
 
 ### 许可与发行
@@ -86,7 +95,7 @@
 - **AGP 9.2.0 → 9.4.0，Gradle 9.4.1 → 9.6.1**：AGP 9.4.0 硬性要求 Gradle ≥ 9.6.0，两者必须同批升级
 - **Gradle daemon JVM 由 Java 21 切换到 Java 25**（`gradle/gradle-daemon-jvm.properties` 的 `toolchainVersion=25`）。该文件优先级高于 `JAVA_HOME`，仅改 `JAVA_HOME` 不会切换 daemon JVM
 - **compileSdk 36 → 37，targetSdk 36 → 37**：对齐 Android 17（API 37）。targetSdk 提升会启用 Android 17 的运行时行为变更，需真机回归
-- 详见 `docs/toolchain-upgrade-2026-10-agp94-gradle96-jdk25.md`
+- 升级实测记录可用 `git show 780cd8b:docs/toolchain-upgrade-2026-10-agp94-gradle96-jdk25.md` 查阅
 
 ## [2.2.1] - 2026-10-31
 

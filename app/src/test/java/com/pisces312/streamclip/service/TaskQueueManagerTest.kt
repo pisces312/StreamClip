@@ -15,7 +15,7 @@ import org.junit.Test
 /**
  * Host-JVM tests for the batch queue state machine in [TaskQueueManager].
  *
- * These pin down the fixes for the broken cancel/retry chain (see docs/batch-task-fix-plan.md):
+ * These pin down the fixes for the broken cancel/retry chain:
  * - cancelling a PENDING task must dequeue it, not just flip a status that `next()` overwrites;
  * - CANCELLED is terminal: late success/failure callbacks from a killed FFmpeg session
  *   must not flip it back to COMPLETED/FAILED;
@@ -117,12 +117,15 @@ class TaskQueueManagerTest {
         assertEquals(t.id, running?.id)
         assertEquals(TaskStatus.RUNNING, TaskQueueManager.getTask(t.id)?.status)
 
-        TaskQueueManager.updateProgress(t.id, 42)
+        TaskQueueManager.updateProgress(t.id, 42, estimatedRemainingMs = 12_000L)
         assertEquals(42, TaskQueueManager.getTask(t.id)?.progress)
+        assertEquals(12_000L, TaskQueueManager.getTask(t.id)?.estimatedRemainingMs)
 
         TaskQueueManager.markCompleted(t.id)
         assertEquals(TaskStatus.COMPLETED, TaskQueueManager.getTask(t.id)?.status)
         assertEquals(100, TaskQueueManager.getTask(t.id)?.progress)
+        assertNull(TaskQueueManager.updateProgress(t.id, 85, estimatedRemainingMs = 3_000L))
+        assertNull(TaskQueueManager.getTask(t.id)?.estimatedRemainingMs)
     }
 
     // --- retry ---

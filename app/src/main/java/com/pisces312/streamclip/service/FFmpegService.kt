@@ -1,6 +1,7 @@
 package com.pisces312.streamclip.service
 
 import android.content.Context
+import android.os.SystemClock
 import com.arthenica.ffmpegkit.FFmpegKit
 import com.arthenica.ffmpegkit.FFmpegKitConfig
 import com.arthenica.ffmpegkit.FFmpegSession
@@ -10,6 +11,7 @@ import com.arthenica.ffmpegkit.SessionState
 import com.arthenica.ffmpegkit.StatisticsCallback
 import com.pisces312.streamclip.model.CompressConfig
 import com.pisces312.streamclip.util.LogCollector
+import com.pisces312.streamclip.util.Mp4MetadataUtils
 import com.pisces312.streamclip.model.MediaInfo
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -66,7 +68,8 @@ object FFmpegService {
         val processedTimeMs: Long = 0,
         val totalTimeMs: Long = -1,
         val outputSizeBytes: Long = 0,
-        val message: String = ""
+        val message: String = "",
+        val estimatedRemainingMs: Long? = null
     )
 
     data class LogLine(
@@ -178,6 +181,7 @@ object FFmpegService {
         val completion = CompletableDeferred<Result>()
         LogCollector.i("FFmpegService", "Executing: $command")
         val startTime = System.currentTimeMillis()
+        val startedAtMs = SystemClock.elapsedRealtime()
         val statisticsCallback = onProgress?.let { reportProgress ->
             StatisticsCallback { statistics ->
                 val time = statistics.time.toLong()
@@ -193,7 +197,11 @@ object FFmpegService {
                             processedTimeMs = time,
                             totalTimeMs = totalTimeMs,
                             outputSizeBytes = outputPath?.let { File(it).length() } ?: 0L,
-                            message = "Processing: ${time}ms"
+                            message = "Processing: ${time}ms",
+                            estimatedRemainingMs = if (time < totalTimeMs) {
+                                val elapsedMs = SystemClock.elapsedRealtime() - startedAtMs
+                                (elapsedMs * ((totalTimeMs - time).toDouble() / time)).toLong()
+                            } else null
                         )
                     )
                 }
@@ -294,36 +302,22 @@ object FFmpegService {
             append("-i ")
             append("\"$inputPath\" ")
             append("-map_metadata 0 ")
-            append("-ss $startSec ")
+            // Output-side seeking at zero can skip the first GOP when its DTS is negative.
+            if (startSec > 0) append("-ss $startSec ")
             append("-t $durationSec ")
             append("-c copy ")
-            append("-avoid_negative_ts make_zero ")
+            if (startSec > 0) append("-avoid_negative_ts make_zero ")
             append("-fflags +genpts ")
             append("-f mov ")
             append("\"$outputPath\"")
         }
 
         LogCollector.i("FFmpegService", "Command: $command")
-        return executeCommand(command, outputPath, onProgress = onProgress)
-    }
-
-    /**
-     * Write format tags to a sidecar file for ffmpeg -map_metadata.
-     * Uses probeMediaInfo JSON result.
-     */
-    private fun extractTagsToFile(inputPath: String, metadataFile: File): Boolean {
-        return try {
-            val info = probeMediaInfo(inputPath) ?: return false
-            val tags = info.formatTags
-            if (tags.length() == 0) return false
-            val lines = tags.keys().asSequence().map { key -> "$key=${tags.getString(key)}" }.toList()
-            if (lines.isEmpty()) return false
-            metadataFile.writeText(lines.joinToString("\n"))
-            true
-        } catch (e: Exception) {
-            LogCollector.e("FFmpegService", "Extract tags failed: ${e.message}")
-            false
+        val result = executeCommand(command, outputPath, (durationSec * 1000).toLong(), onProgress)
+        if (result.success) {
+            withContext(Dispatchers.IO) { preserveVideoTags(inputPath, outputPath) }
         }
+        return result
     }
 
     /**
@@ -335,38 +329,34 @@ object FFmpegService {
         inputPaths: List<String>,
         outputPath: String,
         onProgress: ((Progress) -> Unit)? = null
-    ): Result {
+    ): Result = withContext(Dispatchers.IO) {
         if (inputPaths.size < 2) {
-            return Result(false, error = "MERGE_NEED_2")
+            return@withContext Result(false, error = "MERGE_NEED_2")
         }
 
+        val sourcePath = inputPaths.first()
         val concatFile = File.createTempFile("concat_list", ".txt", context.cacheDir)
-        concatFile.writeText(inputPaths.joinToString("\n") { "file '${it.replace("'", "'\\''")}'" })
-
-        val command = "-y -f concat -safe 0 -i \"${concatFile.absolutePath}\" -c copy -fflags +genpts -avoid_negative_ts make_zero -reset_timestamps 1 \"$outputPath\""
-
-        val result = executeCommand(command, outputPath, onProgress = onProgress)
-        concatFile.delete()
-
-        // Apply metadata from first video to merged output
-        if (result.success) {
-            val metadataFile = File.createTempFile("metadata", ".txt", context.cacheDir)
-            try {
-                if (extractTagsToFile(inputPaths[0], metadataFile)) {
-                    val metadataCmd = "-y -i \"$outputPath\" -map_metadata 0 -i \"${metadataFile.absolutePath}\" -map_metadata 1 -c copy -f mov \"$outputPath.tmp\""
-                    val metadataResult = executeCommand(metadataCmd, "$outputPath.tmp")
-                    if (metadataResult.success) {
-                        java.io.File("$outputPath.tmp").renameTo(java.io.File(outputPath))
-                    }
-                }
-            } catch (e: Exception) {
-                LogCollector.e("FFmpegService", "Apply metadata failed: ${e.message}")
-            } finally {
-                metadataFile.delete()
-            }
+        val result = try {
+            concatFile.writeText(inputPaths.joinToString("\n") { "file '${it.replace("'", "'\\''")}'" })
+            // The second input supplies format metadata only. Keep stream selection on the concat input.
+            val command = "-y -f concat -safe 0 -i \"${concatFile.absolutePath}\" " +
+                "-vn -an -sn -dn -i \"$sourcePath\" -map_metadata 1 -c copy " +
+                "-fflags +genpts -avoid_negative_ts make_zero -f mov \"$outputPath\""
+            executeCommand(command, outputPath, onProgress = onProgress)
+        } finally {
+            concatFile.delete()
         }
+        if (result.success) preserveVideoTags(sourcePath, outputPath)
+        result
+    }
 
-        return result
+    private fun preserveVideoTags(inputPath: String, outputPath: String) {
+        if (!Mp4MetadataUtils.copyColorTag(inputPath, outputPath)) {
+            LogCollector.w("FFmpegService", "Could not preserve source colr: $outputPath")
+        }
+        if (!Mp4MetadataUtils.copyCameraMetadata(inputPath, outputPath)) {
+            LogCollector.w("FFmpegService", "Could not preserve source mdta: $outputPath")
+        }
     }
 
     /**

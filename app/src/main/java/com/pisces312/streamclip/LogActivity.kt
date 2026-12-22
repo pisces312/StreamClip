@@ -6,11 +6,19 @@ import android.content.Context
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
+import android.view.ViewGroup
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
-import com.pisces312.streamclip.BaseActivity
+import androidx.core.view.isVisible
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.pisces312.streamclip.databinding.ActivityLogBinding
+import com.pisces312.streamclip.databinding.ItemFfmpegLogBinding
 import com.pisces312.streamclip.util.LogCollector
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * 日志查看页面
@@ -18,57 +26,64 @@ import com.pisces312.streamclip.util.LogCollector
 class LogActivity : BaseActivity() {
 
     private lateinit var binding: ActivityLogBinding
+    private val adapter = LogAdapter()
+    private var logs: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityLogBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.title = getString(R.string.title_logs)
 
+        binding.logList.layoutManager = LinearLayoutManager(this).apply { stackFromEnd = true }
+        binding.logList.adapter = adapter
         binding.fabScrollBottom.setOnClickListener {
-            binding.logScrollView.post {
-                binding.logScrollView.fullScroll(android.view.View.FOCUS_DOWN)
-            }
+            if (adapter.itemCount > 0) binding.logList.scrollToPosition(adapter.itemCount - 1)
         }
 
         loadLogs()
     }
 
-    private fun loadLogs() {
-        val logs = StringBuilder()
+    private fun loadLogs() = lifecycleScope.launch {
+        val (text, lines) = withContext(Dispatchers.IO) {
+            val text = readLogs()
+            text to text.lines()
+        }
+        logs = text
+        adapter.setLines(lines)
+        binding.loadingLogs.isVisible = false
+        invalidateOptionsMenu()
+    }
 
-        // 显示崩溃日志（如果有）
-        val crashLogs = LogCollector.getCrashLogs(this)
+    private fun readLogs(): String = buildString {
+        val crashLogs = LogCollector.getCrashLogs(this@LogActivity)
         if (crashLogs.isNotEmpty()) {
-            logs.appendLine(getString(R.string.log_section_crash))
-            logs.appendLine(crashLogs)
-            logs.appendLine("\n" + getString(R.string.log_section_app))
+            appendLine(getString(R.string.log_section_crash))
+            appendLine(crashLogs)
+            appendLine("\n" + getString(R.string.log_section_app))
         }
 
-        // 显示文件日志
-        val fileLogs = LogCollector.getFileLogs(this)
+        val fileLogs = LogCollector.getFileLogs(this@LogActivity)
         if (fileLogs.isNotEmpty()) {
-            logs.append(fileLogs)
+            append(fileLogs)
         } else {
-            // 如果没有文件日志，显示内存日志
             LogCollector.getMemoryLogs().forEach {
-                logs.appendLine(it.format())
+                appendLine(it.format())
             }
-        }
-
-        binding.logTextView.text = logs.toString()
-
-        // 加载后自动滚到底部
-        binding.logScrollView.post {
-            binding.logScrollView.fullScroll(android.view.View.FOCUS_DOWN)
         }
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.menu_log, menu)
         return true
+    }
+
+    override fun onPrepareOptionsMenu(menu: Menu): Boolean {
+        for (index in 0 until menu.size()) menu.getItem(index).isEnabled = logs != null
+        return super.onPrepareOptionsMenu(menu)
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -94,14 +109,14 @@ class LogActivity : BaseActivity() {
     }
 
     private fun copyLogs() {
-        val logs = binding.logTextView.text.toString()
+        val logs = logs ?: return
         val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         clipboard.setPrimaryClip(ClipData.newPlainText("StreamClip Logs", logs))
         Toast.makeText(this, R.string.logs_copied, Toast.LENGTH_SHORT).show()
     }
 
     private fun shareLogs() {
-        val logs = binding.logTextView.text.toString()
+        val logs = logs ?: return
         val shareIntent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(android.content.Intent.EXTRA_SUBJECT, getString(R.string.share_logs_subject))
@@ -115,11 +130,39 @@ class LogActivity : BaseActivity() {
             .setTitle(R.string.clear_logs_title)
             .setMessage(R.string.clear_logs_confirm)
             .setPositiveButton(R.string.yes) { _, _ ->
-                LogCollector.clearLogs(this)
-                binding.logTextView.text = ""
-                Toast.makeText(this, R.string.logs_cleared, Toast.LENGTH_SHORT).show()
+                logs = null
+                invalidateOptionsMenu()
+                lifecycleScope.launch {
+                    withContext(Dispatchers.IO) { LogCollector.clearLogs(this@LogActivity) }
+                    logs = ""
+                    adapter.setLines(emptyList())
+                    invalidateOptionsMenu()
+                    Toast.makeText(this@LogActivity, R.string.logs_cleared, Toast.LENGTH_SHORT).show()
+                }
             }
             .setNegativeButton(R.string.no, null)
             .show()
+    }
+
+    private class LogAdapter : RecyclerView.Adapter<LogAdapter.Holder>() {
+        private var lines: List<String> = emptyList()
+
+        fun setLines(newLines: List<String>) {
+            val oldSize = lines.size
+            lines = newLines
+            notifyItemRangeRemoved(0, oldSize)
+            notifyItemRangeInserted(0, newLines.size)
+        }
+
+        override fun getItemCount(): Int = lines.size
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder =
+            Holder(ItemFfmpegLogBinding.inflate(android.view.LayoutInflater.from(parent.context), parent, false))
+
+        override fun onBindViewHolder(holder: Holder, position: Int) {
+            holder.binding.root.text = lines[position]
+        }
+
+        class Holder(val binding: ItemFfmpegLogBinding) : RecyclerView.ViewHolder(binding.root)
     }
 }
