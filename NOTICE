@@ -28,3 +28,10 @@ The app is shipped as two editions built from this single source tree:
 下的 `EditionImpl.kt`）以及 App 内「关于 → 开源许可」。
 See `EditionImpl.kt` under `app/src/apache` / `app/src/gpl` and the in-app
 "About → Open source licenses" dialog for the exact component list per edition.
+
+Third-party visual asset:
+- Google Material Symbols Outlined, movie_edit (24 px SVG), Apache-2.0.
+  Copyright Google LLC. Source: https://github.com/google/material-design-icons/blob/master/symbols/web/movie_edit/materialsymbolsoutlined/movie_edit_24px.svg
+  License: https://github.com/google/material-design-icons/blob/master/LICENSE
+  Converted to Android VectorDrawable; viewport translation, scale and color adapted.
+  The original icon geometry is unchanged. See LICENSE and in-app About → Open source licenses.

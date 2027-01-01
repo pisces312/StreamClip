@@ -17,13 +17,55 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/select_video"
-            app:cornerRadius="8dp" />
+            app:cornerRadius="16dp" />
+
+        <LinearLayout
+            android:id="@+id/emptyState"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_studio_card"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="24dp">
+
+            <ImageView
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_video"
+                app:tint="?attr/colorPrimary" />
+
+            <TextView
+                android:id="@+id/emptyTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:text="@string/trim_empty_title"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/emptyDescription"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:text="@string/trim_empty_description"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="14sp" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/tvFileName"
+            android:visibility="gone"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
+            android:background="@drawable/bg_studio_card"
+            android:padding="12dp"
             android:textColor="@color/white"
             android:textSize="14sp"
             android:ellipsize="middle"
@@ -31,6 +73,7 @@
 
         <TextView
             android:id="@+id/tvDuration"
+            android:visibility="gone"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
@@ -40,10 +83,12 @@
         <!-- 视频预览区：点击播放/暂停 -->
         <FrameLayout
             android:id="@+id/videoContainer"
+            android:visibility="gone"
             android:layout_width="match_parent"
             android:layout_height="200dp"
             android:layout_marginTop="16dp"
-            android:background="@color/black">
+            android:background="@drawable/bg_studio_card"
+            android:clipToOutline="true">
 
             <androidx.media3.ui.PlayerView
                 android:id="@+id/playerView"
@@ -66,12 +111,17 @@
         <!-- 自定义进度条 -->
         <com.pisces312.streamclip.ui.TrimSeekBar
             android:id="@+id/trimSeekBar"
+            android:visibility="gone"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:layout_marginTop="4dp" />
+            android:layout_marginTop="6dp"
+            android:paddingHorizontal="12dp"
+            android:background="@drawable/bg_studio_card" />
 
         <!-- 时间输入区 -->
         <LinearLayout
+            android:id="@+id/timeInputRow"
+            android:visibility="gone"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
@@ -93,7 +143,7 @@
                 android:text="00:00"
                 android:textColor="@color/white"
                 android:textSize="14sp"
-                app:cornerRadius="4dp"
+                app:cornerRadius="12dp"
                 style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
 
             <View
@@ -116,17 +166,33 @@
                 android:text="00:00"
                 android:textColor="@color/white"
                 android:textSize="14sp"
-                app:cornerRadius="4dp"
+                app:cornerRadius="12dp"
                 style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/selectionSummary" android:visibility="gone"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:background="@drawable/bg_studio_card"
+            android:orientation="vertical" android:padding="12dp">
+            <TextView android:id="@+id/tvSelectionDuration" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:textColor="@color/teal_200"
+                android:textSize="15sp" android:textStyle="bold"/>
+            <TextView android:id="@+id/tvEstimatedSize" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:textColor="@color/gray_400"
+                android:visibility="gone" android:textSize="13sp"/>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/trim_stream_copy" android:textColor="@color/gray_500"
+                android:textSize="12sp"/>
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnExecute"
+            android:visibility="gone"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="@string/execute"
-            app:cornerRadius="8dp" />
+            android:text="@string/trim_lossless_action"
+            app:cornerRadius="16dp" />
 
         <ProgressBar
             android:id="@+id/progressBar"

@@ -1,6 +1,15 @@
 <resources>
     <style name="Theme.StreamClip" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/dark_primary</item>
+        <item name="colorPrimaryContainer">@color/studio_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/studio_on_primary_container</item>
+        <item name="colorSurface">@color/gray_800</item>
+        <item name="colorSurfaceContainer">@color/gray_700</item>
+        <item name="colorSurfaceContainerHigh">@color/studio_surface_high</item>
+        <item name="colorOnSurface">@color/gray_400</item>
+        <item name="colorOnSurfaceVariant">@color/gray_500</item>
+        <item name="colorOutline">@color/studio_border</item>
+        <item name="android:windowBackground">@color/gray_800</item>
         <item name="colorOnPrimary">@color/dark_on_primary</item>
         <item name="colorSecondary">@color/teal_200</item>
         <item name="colorOnSecondary">@color/dark_on_secondary</item>

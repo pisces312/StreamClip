@@ -17,6 +17,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import com.pisces312.streamclip.databinding.FragmentTrimSimpleBinding
@@ -40,6 +41,7 @@ class TrimSimpleFragment : Fragment() {
     private var player: ExoPlayer? = null
     private var selectedVideoUri: Uri? = null
     private var videoDurationMs: Long = 0
+    private var inputSizeBytes: Long = 0
     private var sourceFileTimes: Pair<java.nio.file.attribute.FileTime?, java.nio.file.attribute.FileTime?>? = null
 
     // 当前截取范围（秒）
@@ -110,15 +112,19 @@ class TrimSimpleFragment : Fragment() {
             showTimeInputDialog(false)
         }
 
+        updateTimeButtons()
         binding.btnExecute.setOnClickListener {
             executeTrim()
         }
 
-        // 处理外部传入的视频 URI（通过"用视频剪辑打开"）
-        arguments?.getParcelable<Uri>(com.pisces312.streamclip.ui.TrimActivity.ARG_EXTERNAL_VIDEO_URI)?.let { uri ->
+        // 处理外部 URI；同一个 Fragment 视图重建时恢复已选文件。
+        val external = arguments?.getParcelable<Uri>(com.pisces312.streamclip.ui.TrimActivity.ARG_EXTERNAL_VIDEO_URI)
+        if (external != null) {
             arguments?.remove(com.pisces312.streamclip.ui.TrimActivity.ARG_EXTERNAL_VIDEO_URI)
+        }
+        (external ?: selectedVideoUri)?.let { uri ->
             view.post {
-                handleExternalVideo(uri)
+                if (_binding != null) handleExternalVideo(uri)
             }
         }
     }
@@ -200,6 +206,15 @@ class TrimSimpleFragment : Fragment() {
     private fun updateTimeButtons() {
         binding.btnStartTime.text = formatTime(startSec)
         binding.btnEndTime.text = formatTime(endSec)
+        val selectedSeconds = (endSec - startSec).coerceAtLeast(0)
+        binding.tvSelectionDuration.text = getString(R.string.trim_selection_duration, formatTime(selectedSeconds))
+        val estimate = if (videoDurationMs > 0 && inputSizeBytes > 0 && selectedSeconds > 0) {
+            (inputSizeBytes * (selectedSeconds * 1000.0 / videoDurationMs).coerceIn(0.0, 1.0)).toLong()
+        } else 0L
+        binding.tvEstimatedSize.visibility = if (estimate > 0) View.VISIBLE else View.GONE
+        if (estimate > 0) binding.tvEstimatedSize.text = getString(
+            R.string.trim_estimated_size, android.text.format.Formatter.formatFileSize(requireContext(), estimate)
+        )
     }
 
     private fun updateInputStatus(uri: Uri) {
@@ -213,7 +228,9 @@ class TrimSimpleFragment : Fragment() {
                 binding.tvFileName.text = getString(R.string.status_cached, java.io.File(pathResult.path).name)
                 binding.tvFileName.setTextColor(0xFFFF9800.toInt())
             }
+            inputSizeBytes = java.io.File(pathResult.path).length()
             sourceFileTimes = FileUtils.readFileTimes(pathResult.path)
+            updateTimeButtons()
         }
     }
 
@@ -222,8 +239,36 @@ class TrimSimpleFragment : Fragment() {
         binding.tvFileName.setTextColor(0xFF2196F3.toInt())
     }
 
+    private fun showMediaState(ready: Boolean, title: Int = R.string.trim_loading_title,
+                               description: Int = R.string.trim_loading_description) {
+        val active = _binding ?: return
+        active.emptyState.visibility = if (ready) View.GONE else View.VISIBLE
+        active.emptyTitle.setText(title)
+        active.emptyDescription.setText(description)
+        val visibility = if (ready) View.VISIBLE else View.GONE
+        active.tvFileName.visibility = visibility
+        active.tvDuration.visibility = visibility
+        active.videoContainer.visibility = visibility
+        active.trimSeekBar.visibility = visibility
+        active.timeInputRow.visibility = visibility
+        active.selectionSummary.visibility = visibility
+        active.btnExecute.visibility = visibility
+        active.btnExecute.isEnabled = ready && endSec - startSec >= 1
+        active.btnStartTime.isEnabled = ready && videoDurationMs >= 1000
+        active.btnEndTime.isEnabled = ready && videoDurationMs >= 1000
+    }
+
     private fun loadVideo(uri: Uri) {
         player?.release()
+        inputSizeBytes = 0L
+        videoDurationMs = 0L
+        startSec = 0
+        endSec = 0
+        binding.trimSeekBar.durationSec = 0
+        binding.trimSeekBar.setRange(0, 0)
+        binding.tvDuration.text = ""
+        showMediaState(false)
+        updateTimeButtons()
         player = ExoPlayer.Builder(requireContext()).build().apply {
             setMediaItem(MediaItem.fromUri(uri))
             prepare()
@@ -232,7 +277,7 @@ class TrimSimpleFragment : Fragment() {
 
             addListener(object : Player.Listener {
                 override fun onPlaybackStateChanged(playbackState: Int) {
-                    if (playbackState == Player.STATE_READY && videoDurationMs == 0L) {
+                    if (playbackState == Player.STATE_READY && videoDurationMs == 0L && duration > 0L && _binding != null) {
                         videoDurationMs = duration
                         val durationSec = (duration / 1000).toInt()
 
@@ -242,11 +287,17 @@ class TrimSimpleFragment : Fragment() {
                         binding.trimSeekBar.durationSec = durationSec
                         binding.trimSeekBar.setRange(0, durationSec)
                         binding.tvDuration.text = formatDuration(duration)
+                        showMediaState(true)
                         updateTimeButtons()
 
-                        // 限制播放范围
-                        updateClippingRange()
+                        // 限制播放范围（不足一秒的文件不可执行当前秒级裁剪）。
+                        if (durationSec > 0) updateClippingRange()
                     }
+                }
+
+                override fun onPlayerError(error: PlaybackException) {
+                    android.util.Log.e("TrimSimpleFragment", "Video preview failed", error)
+                    showMediaState(false, R.string.trim_preview_error_title, R.string.trim_preview_error_description)
                 }
 
                 override fun onPositionDiscontinuity(

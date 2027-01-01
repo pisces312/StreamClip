@@ -429,4 +429,25 @@
     <string name="log_section_app">=== 应用日志 ===</string>
     <string name="share_logs_subject">StreamClip 日志</string>
     <string name="gpl_compliance">GPL 合规声明</string>
+    <string name="nav_video">视频</string>
+    <string name="nav_audio">音频</string>
+    <string name="nav_tools">工具</string>
+    <string name="trim_lossless_action">无损裁剪</string>
+    <string name="trim_selection_duration">选段时长：%1$s</string>
+    <string name="trim_estimated_size">预计大小：约 %1$s</string>
+    <string name="trim_stream_copy">流复制 · 无重新编码</string>
+    <string name="queue_filter_all">全部</string>
+    <string name="queue_filter_running">运行中</string>
+    <string name="queue_filter_pending">排队</string>
+    <string name="queue_filter_finished">已结束</string>
+    <string name="queue_summary">%1$d 项 · 运行 %2$d · 排队 %3$d · 结束 %4$d</string>
+    <string name="queue_progress">已结束 %1$d / %2$d 项（含失败、取消）</string>
+    <string name="queue_clear_finished">清除已完成和取消任务</string>
+    <string name="trim_empty_title">先选择视频</string>
+    <string name="trim_empty_description">打开视频后，将显示预览、可拖动的起止时间和无损裁剪选项。</string>
+    <string name="trim_loading_title">正在加载视频</string>
+    <string name="trim_loading_description">正在准备视频预览，请稍候。</string>
+    <string name="trim_preview_error_title">无法预览视频</string>
+    <string name="trim_preview_error_description">请重新选择视频或尝试其他文件。</string>
+    <string name="studio_title">轻剪辑</string>
 </resources>

@@ -1,66 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="@color/gray_800"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@color/gray_800"
     android:fitsSystemWindows="true">
 
-    <com.google.android.material.tabs.TabLayout
-        android:id="@+id/tabLayout"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/gray_700"
-        app:tabMode="scrollable"
-        app:tabTextColor="@color/white"
-        app:tabSelectedTextColor="?attr/colorPrimary"
-        app:tabIndicatorColor="?attr/colorPrimary"
-        app:tabTextAppearance="@style/TabTextTwoLine"
-        app:tabPaddingStart="20dp"
-        app:tabPaddingEnd="20dp" />
-
-    <androidx.viewpager2.widget.ViewPager2
-        android:id="@+id/viewPager"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:background="@color/gray_800"
-        android:paddingTop="4dp"
-        android:paddingBottom="4dp"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:gravity="center_vertical">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnTaskQueue"
+    <LinearLayout android:layout_width="match_parent" android:layout_height="64dp"
+        android:paddingHorizontal="16dp" android:gravity="center_vertical" android:orientation="horizontal">
+        <ImageView android:layout_width="28dp" android:layout_height="28dp"
+            android:src="@drawable/ic_movie_edit" app:tint="?attr/colorPrimary" android:importantForAccessibility="no"/>
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:layout_marginStart="10dp" android:text="@string/studio_title"
+            android:textColor="?attr/colorOnSurface" android:textSize="22sp" android:textStyle="bold"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnTaskQueue"
             style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/batch_tasks" />
-
-        <TextView
-            android:id="@+id/tvTabIndicator"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:textColor="@color/gray_500"
-            android:textSize="14sp"
-            android:text="1/8" />
-
-        <TextView
-            android:id="@+id/tvVersion"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textColor="@color/gray_500"
-            android:textSize="12sp" />
-
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/batch_tasks" android:maxLines="1"/>
+        <ImageButton android:id="@+id/btnSettings" android:layout_width="48dp"
+            android:layout_height="48dp" android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_tab_settings" android:contentDescription="@string/title_menu"
+            app:tint="?attr/colorPrimary"/>
     </LinearLayout>
+
+    <com.google.android.material.tabs.TabLayout android:id="@+id/tabLayout"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:background="@color/gray_700" app:tabMode="scrollable"
+        app:tabTextColor="@color/gray_400" app:tabSelectedTextColor="?attr/colorPrimary"
+        app:tabIndicatorColor="?attr/colorPrimary" app:tabTextAppearance="@style/TabTextTwoLine"
+        app:tabPaddingStart="20dp" app:tabPaddingEnd="20dp"/>
+
+    <androidx.viewpager2.widget.ViewPager2 android:id="@+id/viewPager"
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:paddingHorizontal="16dp" android:gravity="center_vertical">
+        <TextView android:id="@+id/tvTabIndicator" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1"
+            android:textColor="@color/gray_500" android:textSize="11sp"/>
+        <TextView android:id="@+id/tvVersion" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:textColor="@color/gray_500" android:textSize="11sp"/>
+    </LinearLayout>
+
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNavigation" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:background="?attr/colorSurfaceContainer"
+        app:labelVisibilityMode="labeled" app:menu="@menu/main_navigation"/>
 
 </LinearLayout>

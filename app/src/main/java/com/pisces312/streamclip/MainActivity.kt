@@ -20,7 +20,9 @@ import com.pisces312.streamclip.util.CrashHandler
 import com.pisces312.streamclip.util.LogCollector
 import com.pisces312.streamclip.util.OssComponent
 import com.pisces312.streamclip.util.OssComponents
-import com.google.android.material.tabs.TabLayoutMediator
+import com.google.android.material.tabs.TabLayout
+import com.pisces312.streamclip.util.MainNavigation
+import com.pisces312.streamclip.util.Workspace
 import com.google.android.material.color.MaterialColors
 import com.pisces312.streamclip.adapter.MainPagerAdapter
 import com.pisces312.streamclip.databinding.ActivityMainBinding
@@ -32,6 +34,15 @@ class MainActivity : BaseActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private var currentTabOrder: List<String> = emptyList()
+    private var pageOrder: List<String> = emptyList()
+    private var visibleWorkspace: Workspace? = null
+    private var syncingNavigation = false
+    private val lastTabs = mutableMapOf<Workspace, String>()
+    private val pageCallback = object : ViewPager2.OnPageChangeCallback() {
+        override fun onPageSelected(position: Int) {
+            pageOrder.getOrNull(position)?.let(::renderNavigation)
+        }
+    }
 
     companion object {
         private const val PERMISSION_REQUEST_CODE = 100
@@ -50,8 +61,8 @@ class MainActivity : BaseActivity() {
         setContentView(binding.root)
 
         checkPermissions()
+        setupNavigationListeners()
         setupViewPager()
-        setupTabLongPress()
         setupVersionDisplay()
         binding.btnTaskQueue.setOnClickListener {
             startActivity(Intent(this, BatchTaskActivity::class.java))
@@ -69,40 +80,94 @@ class MainActivity : BaseActivity() {
         }
     }
 
-    private fun setupViewPager() {
-        val order = TabOrderManager.getOrder(this)
-        currentTabOrder = order
-        val adapter = MainPagerAdapter(this, order)
-        binding.viewPager.adapter = adapter
-
-        TabLayoutMediator(binding.tabLayout, binding.viewPager) { tab, position ->
-            val tabId = order[position]
-            tab.text = getTabText(tabId)
-            TabOrderManager.TAB_ICONS[tabId]?.let { tab.setIcon(it) }
-        }.attach()
-
-        val totalCount = order.size
-        binding.tvTabIndicator.text = "1/$totalCount"
-        binding.viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
-            override fun onPageSelected(position: Int) {
-                binding.tvTabIndicator.text = "${position + 1}/$totalCount"
+    private fun setupNavigationListeners() {
+        binding.viewPager.registerOnPageChangeCallback(pageCallback)
+        binding.tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab) {
+                if (!syncingNavigation) (tab.tag as? String)?.let(::selectTab)
+            }
+            override fun onTabUnselected(tab: TabLayout.Tab) = Unit
+            override fun onTabReselected(tab: TabLayout.Tab) = Unit
+        })
+        binding.bottomNavigation.setOnItemSelectedListener { item ->
+            if (!syncingNavigation) selectWorkspace(workspaceForMenu(item.itemId))
+            true
+        }
+        binding.bottomNavigation.setOnItemReselectedListener { item ->
+            if (!syncingNavigation) selectWorkspace(workspaceForMenu(item.itemId))
+        }
+        binding.btnSettings.setOnClickListener { selectTab("settings") }
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (visibleWorkspace == Workspace.SETTINGS) {
+                    selectWorkspace(workspaceForMenu(binding.bottomNavigation.selectedItemId))
+                } else {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                    isEnabled = true
+                }
             }
         })
     }
 
-    private fun setupTabLongPress() {
-        binding.tabLayout.post {
-            for (i in 0 until binding.tabLayout.tabCount) {
-                binding.tabLayout.getTabAt(i)?.view?.setOnLongClickListener {
-                    val intent = Intent(this, com.pisces312.streamclip.ui.TabOrderActivity::class.java)
-                    val currentTabs = (0 until binding.tabLayout.tabCount).mapNotNull { idx ->
-                        binding.tabLayout.getTabAt(idx)?.text?.toString()
-                    }.toTypedArray()
-                    intent.putExtra("current_tabs", currentTabs)
-                    startActivity(intent)
-                    true
+    private fun workspaceForMenu(id: Int): Workspace = when (id) {
+        R.id.nav_audio -> Workspace.AUDIO
+        R.id.nav_tools -> Workspace.TOOLS
+        else -> Workspace.VIDEO
+    }
+
+    private fun selectWorkspace(group: Workspace) {
+        val tabs = MainNavigation.tabs(pageOrder, group)
+        selectTab(lastTabs[group]?.takeIf { it in tabs } ?: tabs.firstOrNull() ?: return)
+    }
+
+    private fun selectTab(id: String) {
+        val index = pageOrder.indexOf(id)
+        if (index < 0) return
+        binding.viewPager.setCurrentItem(index, false)
+        renderNavigation(id)
+    }
+
+    private fun setupViewPager() {
+        val previous = pageOrder.getOrNull(binding.viewPager.currentItem)
+        currentTabOrder = TabOrderManager.getOrder(this)
+        pageOrder = MainNavigation.groupedOrder(currentTabOrder)
+        visibleWorkspace = null
+        binding.viewPager.adapter = MainPagerAdapter(this, pageOrder)
+        selectTab(previous?.takeIf { it in pageOrder } ?: pageOrder.first())
+    }
+
+    private fun renderNavigation(id: String) {
+        val group = MainNavigation.workspace(id)
+        val tabs = MainNavigation.tabs(pageOrder, group)
+        lastTabs[group] = id
+        syncingNavigation = true
+        try {
+            if (visibleWorkspace != group) {
+                visibleWorkspace = group
+                binding.tabLayout.removeAllTabs()
+                tabs.forEach { tabId ->
+                    val tab = binding.tabLayout.newTab().setText(getTabText(tabId)).setTag(tabId)
+                    binding.tabLayout.addTab(tab, false)
+                    tab.view.setOnLongClickListener {
+                        startActivity(Intent(this, com.pisces312.streamclip.ui.TabOrderActivity::class.java))
+                        true
+                    }
                 }
             }
+            val selected = tabs.indexOf(id)
+            if (selected >= 0) binding.tabLayout.getTabAt(selected)?.select()
+            binding.tvTabIndicator.text = "${selected + 1}/${tabs.size}"
+            binding.btnSettings.isSelected = group == Workspace.SETTINGS
+            val menuId = when (group) {
+                Workspace.VIDEO -> R.id.nav_video
+                Workspace.AUDIO -> R.id.nav_audio
+                Workspace.TOOLS -> R.id.nav_tools
+                Workspace.SETTINGS -> null
+            }
+            menuId?.let { binding.bottomNavigation.selectedItemId = it }
+        } finally {
+            syncingNavigation = false
         }
     }
 
@@ -144,11 +209,7 @@ class MainActivity : BaseActivity() {
     private fun handleMenuItem(item: MenuItem): Boolean {
         return when (item.itemId) {
             R.id.action_settings -> {
-                val order = TabOrderManager.getOrder(this)
-                val index = order.indexOf("settings")
-                if (index >= 0) {
-                    binding.viewPager.currentItem = index
-                }
+                selectTab("settings")
                 true
             }
             R.id.action_logs -> {
@@ -165,10 +226,6 @@ class MainActivity : BaseActivity() {
             }
             R.id.action_tab_order -> {
                 val intent = Intent(this, com.pisces312.streamclip.ui.TabOrderActivity::class.java)
-                val currentTabs = (0 until binding.tabLayout.tabCount).mapNotNull { idx ->
-                    binding.tabLayout.getTabAt(idx)?.text?.toString()
-                }.toTypedArray()
-                intent.putExtra("current_tabs", currentTabs)
                 startActivity(intent)
                 true
             }

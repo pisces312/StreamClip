@@ -1,24 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="purple_200">#FFBB86FC</color>
-    <color name="dark_primary">#FFE4D6FF</color>
-    <color name="dark_on_primary">#FF35205A</color>
+    <color name="dark_primary">#FF8B9DFF</color>
+    <color name="dark_on_primary">#FF111420</color>
     <color name="dark_on_secondary">#FF003731</color>
     <color name="launcher_background">#FF19221F</color>
-    <color name="teal_200">#FF03DAC5</color>
+    <color name="teal_200">#FF5EEAD4</color>
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="gray_400">#FFBDBDBD</color>
-    <color name="gray_500">#FF9E9E9E</color>
-    <color name="gray_600">#FF757575</color>
-    <color name="gray_700">#FF616161</color>
-    <color name="gray_800">#FF424242</color>
-    <color name="gray_900">#FF212121</color>
+    <color name="gray_400">#FFE8ECF4</color>
+    <color name="gray_500">#FF9BA3B5</color>
+    <color name="gray_600">#FF555D70</color>
+    <color name="gray_700">#FF1E2128</color>
+    <color name="gray_800">#FF14161B</color>
+    <color name="gray_900">#FF0D0F13</color>
 
     <!-- Waveform colors -->
     <color name="waveform_grid">#FF1F1F1F</color>
-    <color name="waveform_selected">#FF03DAC5</color>
+    <color name="waveform_selected">#FF5EEAD4</color>
     <color name="waveform_unselected">#FF555555</color>
     <color name="waveform_unselected_bkgnd">#FF2A2A2A</color>
     <color name="waveform_border">#FFCCCCCC</color>
@@ -33,4 +33,8 @@
     <!-- Selection highlight colors -->
     <color name="waveform_highlight">#33B2DFDB</color>
     <color name="waveform_highlight_border">#B2DFDB</color>
+    <color name="studio_surface_high">#FF262A33</color>
+    <color name="studio_primary_container">#FF2B3358</color>
+    <color name="studio_on_primary_container">#FFDFE4FF</color>
+    <color name="studio_border">#FF323744</color>
 </resources>

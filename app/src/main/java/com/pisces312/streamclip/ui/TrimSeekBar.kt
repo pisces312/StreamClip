@@ -46,15 +46,15 @@ class TrimSeekBar @JvmOverloads constructor(
         private set
 
     // 标记宽度（dp转px）
-    private val markerWidth = dpToPx(12f)
-    private val markerHeight = dpToPx(24f)
-    private val trackHeight = dpToPx(4f)
+    private val markerWidth = dpToPx(18f)
+    private val markerHeight = dpToPx(34f)
+    private val trackHeight = dpToPx(26f)
     private val touchSlop = dpToPx(20f)
 
     // 颜色（与布局中开始/结束时间标签文字颜色一致）
-    private val trackBackgroundColor = ContextCompat.getColor(context, R.color.gray_600)
-    private val markerColor = ContextCompat.getColor(context, R.color.white)
-    private val selectedTrackColor = ContextCompat.getColor(context, R.color.teal_200)
+    private val trackBackgroundColor = ContextCompat.getColor(context, R.color.studio_surface_high)
+    private val markerColor = ContextCompat.getColor(context, R.color.dark_primary)
+    private val selectedTrackColor = ContextCompat.getColor(context, R.color.studio_primary_container)
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val trackRect = RectF()
@@ -114,51 +114,28 @@ class TrimSeekBar @JvmOverloads constructor(
 
         // 画开始标记 [
         val startX = secToX(startSec)
-        drawMarker(canvas, startX, true)
+        drawMarker(canvas, startX)
 
         // 画结束标记 ]
         val endX = secToX(endSec)
-        drawMarker(canvas, endX, false)
+        drawMarker(canvas, endX)
     }
 
-    private fun drawMarker(canvas: Canvas, x: Float, isStart: Boolean) {
+    private fun drawMarker(canvas: Canvas, x: Float) {
         val centerY = height / 2f
         val halfHeight = markerHeight / 2
         val halfWidth = markerWidth / 2
 
         paint.color = markerColor
-        paint.strokeWidth = dpToPx(2f)
-
-        if (isStart) {
-            // 画 [ 形状：左边竖线 + 上下横线
-            val left = x - halfWidth
-            val right = x + halfWidth
-            val top = centerY - halfHeight
-            val bottom = centerY + halfHeight
-
-            // 左边竖线
-            canvas.drawLine(left, top, left, bottom, paint)
-            // 上横线
-            canvas.drawLine(left, top, right, top, paint)
-            // 下横线
-            canvas.drawLine(left, bottom, right, bottom, paint)
-        } else {
-            // 画 ] 形状：右边竖线 + 上下横线
-            val left = x - halfWidth
-            val right = x + halfWidth
-            val top = centerY - halfHeight
-            val bottom = centerY + halfHeight
-
-            // 右边竖线
-            canvas.drawLine(right, top, right, bottom, paint)
-            // 上横线
-            canvas.drawLine(left, top, right, top, paint)
-            // 下横线
-            canvas.drawLine(left, bottom, right, bottom, paint)
-        }
+        canvas.drawRoundRect(x - halfWidth, centerY - halfHeight, x + halfWidth,
+            centerY + halfHeight, dpToPx(6f), dpToPx(6f), paint)
+        paint.color = ContextCompat.getColor(context, R.color.dark_on_primary)
+        canvas.drawRoundRect(x - dpToPx(1.5f), centerY - dpToPx(8f), x + dpToPx(1.5f),
+            centerY + dpToPx(8f), dpToPx(2f), dpToPx(2f), paint)
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (durationSec <= 0) return false
         when (event.action) {
             MotionEvent.ACTION_DOWN -> {
                 val x = event.x

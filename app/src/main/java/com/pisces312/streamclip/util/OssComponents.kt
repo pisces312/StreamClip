@@ -56,7 +56,18 @@ object OssComponents {
      * 全部组件，按「原生层 → Java 依赖」排序。
      * 原生层在前，因为它们是许可义务的主要来源。
      */
-    fun all(): List<OssComponent> = EditionImpl.nativeLibraries(ffmpegVersion) + javaDependencies
+    fun all(): List<OssComponent> = EditionImpl.nativeLibraries(ffmpegVersion) + javaDependencies + visualAssets
+
+    private val visualAssets = listOf(
+        OssComponent(
+            name = "Google Material Symbols Outlined",
+            version = "movie_edit (24px SVG)",
+            license = "Apache-2.0",
+            licenseRes = R.raw.license_apache2,
+            url = "https://github.com/google/material-design-icons/blob/master/symbols/web/movie_edit/materialsymbolsoutlined/movie_edit_24px.svg",
+            coordinate = "Original Google SVG converted to VectorDrawable; color, viewport and scale adapted."
+        )
+    )
 
     /** `app/build.gradle.kts` 中声明的第三方 Java/Kotlin 依赖。 */
     private val javaDependencies: List<OssComponent>

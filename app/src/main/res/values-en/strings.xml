@@ -441,4 +441,25 @@
     <string name="log_section_app">=== App Log ===</string>
     <string name="share_logs_subject">StreamClip Logs</string>
     <string name="gpl_compliance">GPL Compliance</string>
+    <string name="nav_video">Video</string>
+    <string name="nav_audio">Audio</string>
+    <string name="nav_tools">Tools</string>
+    <string name="trim_lossless_action">Trim lossless</string>
+    <string name="trim_selection_duration">Selection: %1$s</string>
+    <string name="trim_estimated_size">Est. size: ~%1$s</string>
+    <string name="trim_stream_copy">Stream copy · no re-encoding</string>
+    <string name="queue_filter_all">All</string>
+    <string name="queue_filter_running">Running</string>
+    <string name="queue_filter_pending">Queued</string>
+    <string name="queue_filter_finished">Finished</string>
+    <string name="queue_summary">%1$d total · %2$d running · %3$d queued · %4$d finished</string>
+    <string name="queue_progress">%1$d / %2$d finished (including failed and cancelled)</string>
+    <string name="queue_clear_finished">Clear completed and cancelled tasks</string>
+    <string name="trim_empty_title">Choose a video to start</string>
+    <string name="trim_empty_description">Open a video to see its preview, drag the start and end handles, and trim without re-encoding.</string>
+    <string name="trim_loading_title">Loading video</string>
+    <string name="trim_loading_description">Preparing the video preview.</string>
+    <string name="trim_preview_error_title">Cannot preview video</string>
+    <string name="trim_preview_error_description">Choose the video again or try a different file.</string>
+    <string name="studio_title">StreamClip</string>
 </resources>
