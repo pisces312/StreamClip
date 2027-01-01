@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_audio_no_file">尚未选择文件</string>
+    <string name="studio_audio_select_hint">请选择本地媒体文件</string>
+    <string name="studio_audio_output_format">输出格式</string>
+    <string name="studio_audio_original_format">跟随源音频</string>
+    <string name="studio_audio_extract_copy">保留源音频编码，无需重新编码</string>
+    <string name="studio_audio_extract">提取音频</string>
+    <string name="studio_audio_change">更换</string>
+    <string name="studio_audio_loading">正在读取媒体信息…</string>
+    <string name="studio_audio_no_track">未检测到音轨</string>
+    <string name="studio_audio_estimate_unknown">预计大小：暂不可用</string>
+    <string name="studio_audio_estimate">预计大小：约 %1$.1f MB</string>
+    <string name="studio_audio_estimate_help">基于时长和目标码率，不含封装开销；实际大小可能不同。</string>
+    <string name="studio_audio_empty_editor">尚未加载音频</string>
+</resources>

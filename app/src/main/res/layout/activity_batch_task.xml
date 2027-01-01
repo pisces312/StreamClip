@@ -1,55 +1,114 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:background="@color/gray_800"
-    android:fitsSystemWindows="true">
-
-    <androidx.appcompat.widget.Toolbar android:id="@+id/toolbar"
-        android:layout_width="match_parent" android:layout_height="?attr/actionBarSize"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/gray_800"
+    android:fitsSystemWindows="true" >
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
         android:background="?attr/colorSurfaceContainer"
-        app:title="@string/batch_tasks" app:titleTextColor="?attr/colorOnSurface"/>
-
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_margin="16dp" android:background="@drawable/bg_studio_card"
-        android:orientation="vertical" android:padding="16dp">
-        <TextView android:id="@+id/tvQueueSummary" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:textSize="15sp"
-            android:textColor="?attr/colorOnSurface" android:textStyle="bold"/>
+        app:title="@string/batch_tasks"
+        app:titleTextColor="?attr/colorOnSurface" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="16dp"
+        android:background="@drawable/bg_studio_card"
+        android:orientation="vertical"
+        android:padding="16dp" >
+        <TextView
+            android:id="@+id/tvQueueSummary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="14sp"
+            android:textColor="?attr/colorOnSurface"
+            android:textStyle="bold" />
         <com.google.android.material.progressindicator.LinearProgressIndicator
-            android:id="@+id/queueProgress" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginTop="12dp"
-            android:max="100" app:trackCornerRadius="3dp" app:trackThickness="6dp"/>
-        <TextView android:id="@+id/tvQueueProgress" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginTop="8dp"
-            android:textSize="12sp" android:textColor="@color/gray_500"/>
+            android:id="@+id/queueProgress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:max="100"
+            app:trackCornerRadius="3dp"
+            app:trackThickness="6dp" />
+        <TextView
+            android:id="@+id/tvQueueProgress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textSize="12sp"
+            android:textColor="@color/gray_500" />
     </LinearLayout>
-
-    <com.google.android.material.tabs.TabLayout android:id="@+id/queueFilter"
-        android:layout_width="match_parent" android:layout_height="wrap_content" app:tabMode="fixed">
-        <com.google.android.material.tabs.TabItem android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:text="@string/queue_filter_all"/>
-        <com.google.android.material.tabs.TabItem android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:text="@string/queue_filter_running"/>
-        <com.google.android.material.tabs.TabItem android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:text="@string/queue_filter_pending"/>
-        <com.google.android.material.tabs.TabItem android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:text="@string/queue_filter_finished"/>
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/queueFilter"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:tabMode="scrollable"
+        android:layout_marginHorizontal="16dp"
+        android:background="@drawable/bg_studio_card"
+        android:padding="4dp"
+        app:tabBackground="@drawable/studio_tools_filter"
+        app:tabIndicatorColor="@android:color/transparent"
+        app:tabRippleColor="@android:color/transparent"
+        app:tabTextColor="@color/gray_500"
+        app:tabSelectedTextColor="@color/studio_on_primary_container"
+        app:tabGravity="center" >
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/queue_filter_all" />
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/queue_filter_running" />
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/queue_filter_pending" />
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/queue_filter_finished" />
     </com.google.android.material.tabs.TabLayout>
-
-    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
-        <androidx.recyclerview.widget.RecyclerView android:id="@+id/recyclerTasks"
-            android:layout_width="match_parent" android:layout_height="match_parent"
-            android:paddingBottom="80dp" android:clipToPadding="false"/>
-        <LinearLayout android:id="@+id/emptyView" android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:layout_gravity="center" android:visibility="gone"
-            android:orientation="vertical">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="@string/no_batch_tasks" android:textSize="18sp"/>
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" >
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerTasks"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:paddingBottom="8dp"
+            android:clipToPadding="false"
+            android:paddingHorizontal="8dp" />
+        <LinearLayout
+            android:id="@+id/emptyView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:visibility="gone"
+            android:orientation="vertical"
+            android:gravity="center" >
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/no_batch_tasks"
+                android:textSize="15sp"
+                android:textColor="@color/gray_500" />
         </LinearLayout>
-        <com.google.android.material.floatingactionbutton.FloatingActionButton
-            android:id="@+id/fabClear" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_gravity="bottom|end" android:layout_margin="16dp"
-            android:src="@android:drawable/ic_menu_delete" android:contentDescription="@string/queue_clear_finished"/>
     </FrameLayout>
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/fabClear"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="12dp"
+        android:minHeight="48dp"
+        android:text="@string/queue_clear_finished"
+        style="@style/Widget.Material3.Button.OutlinedButton" />
 </LinearLayout>

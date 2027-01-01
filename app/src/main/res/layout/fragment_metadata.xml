@@ -1,253 +1,278 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/gray_800"
-    android:fillViewport="true">
-
+    android:fillViewport="true" >
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
-
-        <!-- Header -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/title_metadata"
-            android:textColor="@color/white"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="8dp" />
-
-        <!-- Video Selection -->
+        android:padding="16dp" >
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_marginBottom="16dp">
-
-            <EditText
-                android:id="@+id/etVideoPath"
+            android:padding="12dp"
+            android:background="@drawable/bg_studio_card"
+            android:layout_marginBottom="12dp"
+            android:gravity="center_vertical" >
+            <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:background="@drawable/bg_input"
-                android:textColor="@color/white"
-                android:textColorHint="@color/gray_500"
-                android:hint="@string/metadata_select_video_hint"
-                android:padding="12dp"
-                android:textSize="14sp"
-                android:inputType="textNoSuggestions"
-                android:focusable="false"
-                android:focusableInTouchMode="false"
-                android:clickable="true" />
-
-            <Button
+                android:orientation="vertical" >
+                <EditText
+                    android:id="@+id/etVideoPath"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@android:color/transparent"
+                    android:textColor="@color/white"
+                    android:textColorHint="@color/gray_500"
+                    android:hint="@string/metadata_select_video_hint"
+                    android:padding="0dp"
+                    android:textSize="14sp"
+                    android:inputType="textNoSuggestions"
+                    android:focusable="false"
+                    android:focusableInTouchMode="false"
+                    android:clickable="true"
+                    android:minHeight="40dp"
+                    android:textStyle="bold"
+                    android:maxLines="2"
+                    android:ellipsize="middle" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/studio_tools_metadata_no_transcode"
+                    android:textColor="@color/gray_500"
+                    android:textSize="13sp" />
+            </LinearLayout>
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSelectVideo"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/select_video"
                 android:layout_marginStart="8dp"
-                android:minWidth="80dp" />
-
+                android:minWidth="80dp"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:minHeight="48dp" />
         </LinearLayout>
-
-        <!-- Metadata Fields -->
-        <TextView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/metadata_fields"
-            android:textColor="@color/gray_400"
-            android:textSize="12sp"
-            android:layout_marginBottom="12dp" />
-
-        <!-- Title -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/metadata_title"
-            android:textColor="@color/gray_400"
-            android:textSize="14sp"
-            android:layout_marginBottom="4dp" />
-
-        <EditText
-            android:id="@+id/etTitle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_input"
-            android:textColor="@color/white"
-            android:textColorHint="@color/gray_500"
-            android:hint="@string/metadata_title_hint"
+            android:orientation="vertical"
             android:padding="12dp"
-            android:textSize="14sp"
-            android:inputType="text"
-            android:layout_marginBottom="12dp" />
-
-        <!-- Artist -->
-        <TextView
+            android:background="@drawable/bg_studio_card"
+            android:layout_marginBottom="12dp" >
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:labelFor="@id/etTitle"
+                android:text="@string/metadata_title"
+                android:textColor="@color/gray_500"
+                android:textSize="13sp"
+                android:layout_marginBottom="4dp" />
+            <EditText
+                android:id="@+id/etTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@android:color/transparent"
+                android:textColor="@color/white"
+                android:textColorHint="@color/gray_500"
+                android:hint="@string/metadata_title_hint"
+                android:padding="0dp"
+                android:textSize="15sp"
+                android:inputType="text"
+                android:minHeight="36dp" />
+        </LinearLayout>
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/metadata_artist"
-            android:textColor="@color/gray_400"
-            android:textSize="14sp"
-            android:layout_marginBottom="4dp" />
-
-        <EditText
-            android:id="@+id/etArtist"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_input"
-            android:textColor="@color/white"
-            android:textColorHint="@color/gray_500"
-            android:hint="@string/metadata_artist_hint"
+            android:orientation="vertical"
             android:padding="12dp"
-            android:textSize="14sp"
-            android:inputType="text"
-            android:layout_marginBottom="12dp" />
-
-        <!-- Creation Time -->
-        <TextView
+            android:background="@drawable/bg_studio_card"
+            android:layout_marginBottom="12dp" >
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:labelFor="@id/etArtist"
+                android:text="@string/metadata_artist"
+                android:textColor="@color/gray_500"
+                android:textSize="13sp"
+                android:layout_marginBottom="4dp" />
+            <EditText
+                android:id="@+id/etArtist"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@android:color/transparent"
+                android:textColor="@color/white"
+                android:textColorHint="@color/gray_500"
+                android:hint="@string/metadata_artist_hint"
+                android:padding="0dp"
+                android:textSize="15sp"
+                android:inputType="text"
+                android:minHeight="36dp" />
+        </LinearLayout>
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/metadata_creation_time"
-            android:textColor="@color/gray_400"
-            android:textSize="14sp"
-            android:layout_marginBottom="4dp" />
-
-        <EditText
-            android:id="@+id/etCreationTime"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_input"
-            android:textColor="@color/white"
-            android:textColorHint="@color/gray_500"
-            android:hint="@string/metadata_creation_time_hint"
+            android:orientation="vertical"
             android:padding="12dp"
-            android:textSize="14sp"
-            android:inputType="text"
-            android:layout_marginBottom="12dp" />
-
-        <!-- Location (GPS) -->
-        <TextView
+            android:background="@drawable/bg_studio_card"
+            android:layout_marginBottom="12dp" >
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:labelFor="@id/etCreationTime"
+                android:text="@string/metadata_creation_time"
+                android:textColor="@color/gray_500"
+                android:textSize="13sp"
+                android:layout_marginBottom="4dp" />
+            <EditText
+                android:id="@+id/etCreationTime"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@android:color/transparent"
+                android:textColor="@color/white"
+                android:textColorHint="@color/gray_500"
+                android:hint="@string/metadata_creation_time_hint"
+                android:padding="0dp"
+                android:textSize="15sp"
+                android:inputType="text"
+                android:minHeight="36dp"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/metadata_location"
-            android:textColor="@color/gray_400"
-            android:textSize="14sp"
-            android:layout_marginBottom="4dp" />
-
-        <EditText
-            android:id="@+id/etLocation"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_input"
-            android:textColor="@color/white"
-            android:textColorHint="@color/gray_500"
-            android:hint="@string/metadata_location_hint"
+            android:orientation="vertical"
             android:padding="12dp"
-            android:textSize="14sp"
-            android:inputType="text"
-            android:layout_marginBottom="12dp" />
-
-        <!-- Comment -->
-        <TextView
+            android:background="@drawable/bg_studio_card"
+            android:layout_marginBottom="12dp" >
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:labelFor="@id/etLocation"
+                android:text="@string/metadata_location"
+                android:textColor="@color/gray_500"
+                android:textSize="13sp"
+                android:layout_marginBottom="4dp" />
+            <EditText
+                android:id="@+id/etLocation"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@android:color/transparent"
+                android:textColor="@color/white"
+                android:textColorHint="@color/gray_500"
+                android:hint="@string/metadata_location_hint"
+                android:padding="0dp"
+                android:textSize="15sp"
+                android:inputType="text"
+                android:minHeight="36dp"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/metadata_comment"
-            android:textColor="@color/gray_400"
-            android:textSize="14sp"
-            android:layout_marginBottom="4dp" />
-
-        <EditText
-            android:id="@+id/etComment"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_input"
-            android:textColor="@color/white"
-            android:textColorHint="@color/gray_500"
-            android:hint="@string/metadata_comment_hint"
+            android:orientation="vertical"
             android:padding="12dp"
-            android:textSize="14sp"
-            android:inputType="textMultiLine"
-            android:minLines="2"
-            android:maxLines="4"
-            android:layout_marginBottom="16dp" />
-
-        <!-- Embedded Cover -->
-        <TextView
+            android:background="@drawable/bg_studio_card"
+            android:layout_marginBottom="12dp" >
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:labelFor="@id/etComment"
+                android:text="@string/metadata_comment"
+                android:textColor="@color/gray_500"
+                android:textSize="13sp"
+                android:layout_marginBottom="4dp" />
+            <EditText
+                android:id="@+id/etComment"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@android:color/transparent"
+                android:textColor="@color/white"
+                android:textColorHint="@color/gray_500"
+                android:hint="@string/metadata_comment_hint"
+                android:padding="0dp"
+                android:textSize="15sp"
+                android:inputType="textMultiLine"
+                android:minLines="2"
+                android:maxLines="4"
+                android:minHeight="36dp" />
+        </LinearLayout>
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/metadata_cover_section"
-            android:textColor="@color/gray_400"
-            android:textSize="12sp"
-            android:layout_marginBottom="12dp" />
-
-        <TextView
-            android:id="@+id/tvCoverStatus"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textColor="@color/gray_400"
-            android:textSize="14sp"
-            android:layout_marginBottom="8dp" />
-
+            android:orientation="vertical"
+            android:padding="12dp"
+            android:background="@drawable/bg_studio_card"
+            android:layout_marginBottom="12dp" >
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/metadata_cover_section"
+                android:textColor="@color/gray_400"
+                android:textSize="12sp"
+                android:layout_marginBottom="12dp" />
+            <TextView
+                android:id="@+id/tvCoverStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/gray_400"
+                android:textSize="14sp"
+                android:layout_marginBottom="8dp" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center" >
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnRemoveCover"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/metadata_remove_cover"
+                    android:layout_marginEnd="8dp"
+                    android:enabled="false"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:minHeight="48dp" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnRefreshThumbnail"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/metadata_refresh_thumbnail"
+                    android:enabled="false"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:minHeight="48dp" />
+            </LinearLayout>
+        </LinearLayout>
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:gravity="center">
-
-            <Button
-                android:id="@+id/btnRemoveCover"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/metadata_remove_cover"
-                android:layout_marginEnd="8dp"
-                android:enabled="false" />
-
-            <Button
-                android:id="@+id/btnRefreshThumbnail"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/metadata_refresh_thumbnail"
-                android:enabled="false" />
-
-        </LinearLayout>
-
-        <Space
-            android:layout_width="match_parent"
-            android:layout_height="16dp" />
-
-        <!-- Action Buttons -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center">
-
-            <Button
+            android:gravity="center" >
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnReset"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/reset"
                 android:layout_marginEnd="8dp"
-                android:enabled="false" />
-
-            <Button
+                android:enabled="false"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:minHeight="48dp" />
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSave"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/metadata_save"
-                android:enabled="false" />
-
+                android:enabled="false"
+                android:minHeight="48dp" />
         </LinearLayout>
-
-        <!-- Progress -->
         <ProgressBar
             android:id="@+id/progressBar"
             android:layout_width="match_parent"
@@ -255,7 +280,6 @@
             android:visibility="gone"
             style="?android:attr/progressBarStyleHorizontal"
             android:layout_marginTop="16dp" />
-
         <TextView
             android:id="@+id/tvStatus"
             android:layout_width="match_parent"
@@ -264,7 +288,5 @@
             android:visibility="gone"
             android:layout_marginTop="4dp"
             android:textSize="14sp" />
-
     </LinearLayout>
-
 </ScrollView>

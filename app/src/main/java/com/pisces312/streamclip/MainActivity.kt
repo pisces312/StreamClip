@@ -29,6 +29,13 @@ import com.pisces312.streamclip.databinding.ActivityMainBinding
 import com.pisces312.streamclip.ui.BatchTaskActivity
 import com.pisces312.streamclip.util.TabOrderManager
 import androidx.viewpager2.widget.ViewPager2
+import androidx.core.view.isVisible
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.pisces312.streamclip.model.TaskStatus
+import com.pisces312.streamclip.service.TaskQueueManager
+import kotlinx.coroutines.launch
 
 class MainActivity : BaseActivity() {
 
@@ -66,6 +73,23 @@ class MainActivity : BaseActivity() {
         setupVersionDisplay()
         binding.btnTaskQueue.setOnClickListener {
             startActivity(Intent(this, BatchTaskActivity::class.java))
+        }
+        binding.studioBack.setOnClickListener {
+            selectWorkspace(workspaceForMenu(binding.bottomNavigation.selectedItemId))
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                TaskQueueManager.taskFlow.collect { tasks ->
+                    val count = tasks.count { it.status == TaskStatus.RUNNING || it.status == TaskStatus.PENDING }
+                    binding.studioQueueBadge.isVisible = count > 0
+                    binding.studioQueueBadge.text = if (count > 99) "99+" else count.toString()
+                    binding.btnTaskQueue.contentDescription = if (count == 0) {
+                        getString(R.string.batch_tasks)
+                    } else {
+                        getString(R.string.studio_queue_active, count)
+                    }
+                }
+            }
         }
 
         // 检查是否有崩溃日志
@@ -146,8 +170,12 @@ class MainActivity : BaseActivity() {
             if (visibleWorkspace != group) {
                 visibleWorkspace = group
                 binding.tabLayout.removeAllTabs()
+                val fixed = tabs.size <= 4 && resources.configuration.screenWidthDp >= 320
+                binding.tabLayout.tabMode = if (fixed) TabLayout.MODE_FIXED else TabLayout.MODE_SCROLLABLE
+                binding.tabLayout.tabGravity = if (fixed) TabLayout.GRAVITY_FILL else TabLayout.GRAVITY_START
                 tabs.forEach { tabId ->
-                    val tab = binding.tabLayout.newTab().setText(getTabText(tabId)).setTag(tabId)
+                    val tab = binding.tabLayout.newTab().setText(getShortTabText(tabId))
+                        .setContentDescription(getTabText(tabId)).setTag(tabId)
                     binding.tabLayout.addTab(tab, false)
                     tab.view.setOnLongClickListener {
                         startActivity(Intent(this, com.pisces312.streamclip.ui.TabOrderActivity::class.java))
@@ -158,7 +186,14 @@ class MainActivity : BaseActivity() {
             val selected = tabs.indexOf(id)
             if (selected >= 0) binding.tabLayout.getTabAt(selected)?.select()
             binding.tvTabIndicator.text = "${selected + 1}/${tabs.size}"
-            binding.btnSettings.isSelected = group == Workspace.SETTINGS
+            val settings = group == Workspace.SETTINGS
+            binding.studioLogo.isVisible = !settings
+            binding.studioBack.isVisible = settings
+            binding.studioHeaderTitle.text = getString(if (settings) R.string.title_menu else R.string.studio_title)
+            binding.studioQueueContainer.isVisible = !settings
+            binding.btnSettings.isVisible = !settings
+            binding.tabLayout.isVisible = !settings
+            binding.bottomNavigation.isVisible = !settings
             val menuId = when (group) {
                 Workspace.VIDEO -> R.id.nav_video
                 Workspace.AUDIO -> R.id.nav_audio
@@ -173,6 +208,20 @@ class MainActivity : BaseActivity() {
 
     private fun setupVersionDisplay() {
         binding.tvVersion.text = "v${BuildConfig.VERSION_NAME}"
+    }
+
+    private fun getShortTabText(tabId: String): String = when (tabId) {
+        "trim" -> getString(R.string.studio_tab_trim)
+        "trim2" -> getString(R.string.studio_tab_trim2)
+        "native_compress" -> getString(R.string.studio_tab_native)
+        "merge" -> getString(R.string.studio_tab_merge)
+        "compress" -> getString(R.string.studio_tab_compress)
+        "extract" -> getString(R.string.studio_tab_extract)
+        "audio_compress" -> getString(R.string.studio_tab_audio_compress)
+        "audio_editor" -> getString(R.string.studio_tab_audio_editor)
+        "metadata" -> getString(R.string.studio_tab_metadata)
+        "custom" -> getString(R.string.studio_tab_custom)
+        else -> getTabText(tabId)
     }
 
     private fun getTabText(tabId: String): String = when (tabId) {

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_video_no_file">未选择视频</string>
+    <string name="studio_video_select_hint">选择视频以查看文件信息</string>
+    <string name="studio_video_select">选择</string>
+    <string name="studio_video_change">更换</string>
+    <string name="studio_video_details">详细信息</string>
+    <string name="studio_video_hide_details">收起详情</string>
+    <string name="studio_video_compress">开始压缩</string>
+    <string name="studio_video_bitrate_hint">仅使用现有的离散码率档位</string>
+    <string name="studio_video_estimate">估算输出大小</string>
+    <string name="studio_video_select_for_estimate">先选择视频</string>
+    <string name="studio_video_crf_estimate">CRF 模式取决于视频内容</string>
+    <string name="studio_video_estimate_note">估算基于目标视频码率及已知首条音轨，不含容器开销。实际大小可能不同。</string>
+    <string name="studio_video_video_only_note">仅估算视频流，不含音频及容器开销。</string>
+    <string name="studio_video_batch_estimate">批量任务未逐一分析，暂无总大小估算。</string>
+    <string name="studio_video_merge_empty">添加视频片段</string>
+    <string name="studio_video_merge_empty_hint">选择至少两个兼容的视频，按列表顺序无损合并。</string>
+    <string name="studio_video_merge">无损合并</string>
+    <string name="studio_video_loading_info">正在分析文件</string>
+    <string name="studio_video_info_unavailable">无法获取媒体详细信息</string>
+</resources>

@@ -37,6 +37,10 @@ class ExtractFragment : Fragment() {
                 SettingsManager.setLastVideoDir(requireContext(), uri)
                 val fileName = getFileName(uri)
                 binding.tvFileName.text = fileName
+                binding.btnSelectVideo.text = getString(R.string.studio_audio_change)
+                binding.tvAudioInfo.text = getString(R.string.studio_audio_loading)
+                binding.tvExtractFormat.text = getString(R.string.studio_audio_original_format)
+                mediaInfo = null
                 binding.btnExecute.isEnabled = true
                 updateInputStatus(uri)
                 probeMediaInfo(uri)
@@ -96,6 +100,10 @@ class ExtractFragment : Fragment() {
         SettingsManager.setLastVideoDir(requireContext(), uri)
         val fileName = getFileName(uri)
         binding.tvFileName.text = fileName
+        binding.btnSelectVideo.text = getString(R.string.studio_audio_change)
+        binding.tvAudioInfo.text = getString(R.string.studio_audio_loading)
+        binding.tvExtractFormat.text = getString(R.string.studio_audio_original_format)
+        mediaInfo = null
         binding.btnExecute.isEnabled = true
         updateInputStatus(uri)
         probeMediaInfo(uri)
@@ -129,13 +137,21 @@ class ExtractFragment : Fragment() {
             val info = withContext(Dispatchers.IO) {
                 FFmpegService.probeMediaInfo(pathResult.path)
             }
+            if (selectedVideoUri != uri || _binding == null) return@launch
             if (info != null) {
                 mediaInfo = info
                 val audio = info.audio
                 if (audio != null) {
                     binding.tvAudioInfo.visibility = View.VISIBLE
-                    binding.tvAudioInfo.text = getString(R.string.status_audio_detail, audio.codec, info.audioSampleRate, audio.channelLayout)
+                    val duration = info.durationMs.takeIf { it >= 0 }?.let { "%02d:%02d".format(it / 60000, (it / 1000) % 60) }
+                    val size = java.io.File(pathResult.path).length().takeIf { it > 0 }?.let { "%.1f MB".format(it / 1_000_000.0) }
+                    binding.tvAudioInfo.text = listOfNotNull(size, duration, getString(R.string.status_audio_detail, audio.codec, info.audioSampleRate, audio.channelLayout)).joinToString(" • ")
+                    binding.tvExtractFormat.text = info.audioExtension.uppercase()
+                } else {
+                    binding.tvAudioInfo.text = getString(R.string.studio_audio_no_track)
                 }
+            } else {
+                binding.tvAudioInfo.text = getString(R.string.studio_audio_select_hint)
             }
         }
     }

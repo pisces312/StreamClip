@@ -1,0 +1,14 @@
+<resources>
+    <string name="studio_back">Back</string>
+    <string name="studio_queue_active">Batch tasks, %1$d active or queued</string>
+    <string name="studio_tab_trim">Trim</string>
+    <string name="studio_tab_merge">Merge</string>
+    <string name="studio_tab_compress">Compress</string>
+    <string name="studio_tab_extract">Extract</string>
+    <string name="studio_tab_audio_compress">Compress</string>
+    <string name="studio_tab_audio_editor">Editor</string>
+    <string name="studio_tab_metadata">Metadata</string>
+    <string name="studio_tab_custom">Command</string>
+    <string name="studio_tab_trim2">Trim+</string>
+    <string name="studio_tab_native">Native</string>
+</resources>

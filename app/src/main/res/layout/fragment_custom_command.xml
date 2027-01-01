@@ -1,19 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:padding="16dp"
-    android:background="@color/gray_800">
-
-
-
+    android:background="@color/gray_800" >
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:layout_marginBottom="8dp">
-
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/bg_studio_card"
+        android:padding="12dp"
+        android:gravity="center_vertical" >
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -22,45 +23,46 @@
             android:textColor="@color/gray_400"
             android:textSize="12sp"
             android:layout_gravity="center_vertical" />
-
         <Spinner
             android:id="@+id/spinnerCommandType"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_input" />
-
+            android:minHeight="48dp"
+            android:paddingHorizontal="12dp"
+            android:popupBackground="@color/gray_700" />
     </LinearLayout>
-
     <TextView
         android:id="@+id/tvCommandHint"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/hint_ffmpeg"
-        android:textColor="@color/gray_400"
-        android:textSize="12sp"
+        android:textColor="@color/gray_500"
+        android:textSize="13sp"
         android:layout_marginBottom="8dp" />
-
     <EditText
         android:id="@+id/etCommand"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:background="@drawable/bg_input"
-        android:textColor="@color/white"
+        android:background="@drawable/studio_tools_console"
+        android:textColor="@color/teal_200"
         android:textColorHint="@color/gray_500"
         android:hint="@string/custom_command_hint_ffmpeg"
         android:gravity="top|start"
-        android:padding="12dp"
+        android:padding="16dp"
         android:textSize="14sp"
-        android:inputType="textMultiLine|textNoSuggestions" />
-
-    <Button
+        android:inputType="textMultiLine|textNoSuggestions"
+        android:fontFamily="monospace"
+        android:scrollbars="vertical" />
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/btnExecute"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/execute_command"
-        android:layout_marginTop="16dp" />
-
+        android:layout_marginTop="16dp"
+        android:minHeight="52dp"
+        app:icon="@drawable/ic_terminal"
+        app:iconGravity="textStart" />
     <ProgressBar
         android:id="@+id/progressBar"
         android:layout_width="match_parent"
@@ -68,7 +70,6 @@
         android:visibility="gone"
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_marginTop="8dp" />
-
     <TextView
         android:id="@+id/tvProgress"
         android:layout_width="match_parent"
@@ -76,5 +77,4 @@
         android:textColor="@color/white"
         android:visibility="gone"
         android:layout_marginTop="4dp" />
-
 </LinearLayout>

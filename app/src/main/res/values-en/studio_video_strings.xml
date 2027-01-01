@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_video_no_file">No video selected</string>
+    <string name="studio_video_select_hint">Select a video to see file information</string>
+    <string name="studio_video_select">Select</string>
+    <string name="studio_video_change">Change</string>
+    <string name="studio_video_details">Details</string>
+    <string name="studio_video_hide_details">Hide details</string>
+    <string name="studio_video_compress">Start compression</string>
+    <string name="studio_video_bitrate_hint">Existing discrete bitrate presets</string>
+    <string name="studio_video_estimate">Estimated output size</string>
+    <string name="studio_video_select_for_estimate">Choose a video first</string>
+    <string name="studio_video_crf_estimate">CRF size depends on video content</string>
+    <string name="studio_video_estimate_note">Uses target video bitrate and known first audio track; excludes container overhead. Actual size may vary.</string>
+    <string name="studio_video_video_only_note">Video stream only; excludes audio and container overhead.</string>
+    <string name="studio_video_batch_estimate">Batch files have not been probed individually; no total estimate.</string>
+    <string name="studio_video_merge_empty">Add video clips</string>
+    <string name="studio_video_merge_empty_hint">Choose at least two compatible videos to join losslessly in list order.</string>
+    <string name="studio_video_merge">Merge lossless</string>
+    <string name="studio_video_loading_info">Analyzing file</string>
+    <string name="studio_video_info_unavailable">Media details unavailable</string>
+</resources>

@@ -55,6 +55,7 @@ class CompressFragment : Fragment() {
     private val binding get() = _binding!!
     private var videoPath: String? = null
     private var originalVideoProbe: Deferred<MediaInfo?>? = null
+    private var studioMediaInfo: MediaInfo? = null
     private var inputVideoUri: Uri? = null
     private var lastOutputPath: String? = null
     private var isHardwareTab = true
@@ -107,9 +108,11 @@ class CompressFragment : Fragment() {
             // Clear previous selection and info when starting new batch
             videoPath = null
             originalVideoProbe = null
+            studioMediaInfo = null
             inputVideoUri = null
             lastOutputPath = null
             binding.cardOriginalInfo.visibility = View.GONE
+            binding.btnStudioDetails.visibility = View.GONE
             binding.cardOutputInfo.visibility = View.GONE
             binding.rowOriginalActions.visibility = View.GONE
             binding.rowOutputActions.visibility = View.GONE
@@ -149,9 +152,11 @@ class CompressFragment : Fragment() {
         setupTabLayout()
         setupHardwarePanel()
         SoftwarePanel.setup(this, binding)
+        setupStudioControls()
         setupButtons()
         setupHelpButtons()
         setupBatchRecyclerView()
+        updateStudioSourceCard()
 
         // 处理外部传入的视频 URI（通过"用视频压缩打开"）
         val externalUri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -185,6 +190,7 @@ class CompressFragment : Fragment() {
                 isHardwareTab = tab?.position == 0
                 binding.panelHardware.visibility = if (isHardwareTab) View.VISIBLE else View.GONE
                 binding.panelSoftware.visibility = if (isHardwareTab) View.GONE else View.VISIBLE
+                updateStudioEstimate()
             }
             override fun onTabUnselected(tab: com.google.android.material.tabs.TabLayout.Tab?) {}
             override fun onTabReselected(tab: com.google.android.material.tabs.TabLayout.Tab?) {}
@@ -265,11 +271,165 @@ class CompressFragment : Fragment() {
             override fun onItemSelected(parent: AdapterView<*>?, view: android.view.View?, position: Int, id: Long) {
                 val encoder = CompressConfig.AUDIO_ENCODERS[position].first
                 panel.visibility = if (encoder == "copy" || encoder == "none") View.GONE else View.VISIBLE
+                updateStudioEstimate()
             }
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
         // Initial state: copy default (index 1), so panel hidden
         panel.visibility = View.GONE
+    }
+
+    /**
+     * The existing Spinner adapters remain the authoritative, index-based
+     * CompressConfig inputs. These native chips mirror every actual option,
+     * including all frame rates and the dynamically computed resolution list.
+     */
+    private fun renderStudioChips(spinner: android.widget.Spinner,
+                                  group: com.google.android.material.chip.ChipGroup,
+                                  shortResolution: Boolean = false) {
+        val adapter = spinner.adapter ?: return
+        group.removeAllViews()
+        val selection = spinner.selectedItemPosition.coerceAtLeast(0)
+        for (index in 0 until adapter.count) {
+            val full = adapter.getItem(index).toString()
+            val chip = com.google.android.material.chip.Chip(requireContext()).apply {
+                id = View.generateViewId()
+                text = when {
+                    shortResolution && full.contains("×") && full.contains(" (") -> full.substringBefore(" (")
+                    !shortResolution && full.endsWith(" fps", ignoreCase = true) -> full.substringBeforeLast(" ")
+                    full == "Original" -> "Orig"
+                    else -> full
+                }
+                contentDescription = full
+                val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
+                chipBackgroundColor = android.content.res.ColorStateList(states, intArrayOf(
+                    androidx.core.content.ContextCompat.getColor(requireContext(), R.color.studio_primary_container),
+                    androidx.core.content.ContextCompat.getColor(requireContext(), R.color.studio_surface_high)
+                ))
+                setTextColor(android.content.res.ColorStateList(states, intArrayOf(
+                    androidx.core.content.ContextCompat.getColor(requireContext(), R.color.studio_on_primary_container),
+                    androidx.core.content.ContextCompat.getColor(requireContext(), R.color.gray_500)
+                )))
+                textSize = 13f
+                isCheckable = true
+                isCheckedIconVisible = false
+                setEnsureMinTouchTargetSize(true)
+                setOnCheckedChangeListener { _, checked ->
+                    if (checked && spinner.selectedItemPosition != index) {
+                        spinner.setSelection(index)
+                    }
+                }
+            }
+            group.addView(chip)
+            if (index == selection) group.check(chip.id)
+        }
+    }
+
+    private fun renderStudioResolutionChips() {
+        renderStudioChips(binding.spinnerResolutionHw, binding.studioResolutionHw, true)
+        renderStudioChips(binding.spinnerResolutionSw, binding.studioResolutionSw, true)
+    }
+
+    private fun setupStudioControls() {
+        renderStudioChips(binding.spinnerFrameRateHw, binding.studioFpsHw)
+        renderStudioChips(binding.spinnerFrameRateSw, binding.studioFpsSw)
+        renderStudioResolutionChips()
+        // The slider is an index into the existing six non-linear bitrate presets.
+        val initial = binding.spinnerBitrate.selectedItemPosition.coerceIn(0, CompressConfig.BITRATES.lastIndex)
+        binding.studioBitrateSlider.value = initial.toFloat()
+        binding.tvStudioBitrateValue.text = CompressConfig.BITRATES[initial].second
+        binding.studioBitrateSlider.setLabelFormatter { value ->
+            CompressConfig.BITRATES[value.toInt().coerceIn(0, CompressConfig.BITRATES.lastIndex)].second
+        }
+        binding.studioBitrateSlider.addOnChangeListener { _, value, fromUser ->
+            val position = value.toInt().coerceIn(0, CompressConfig.BITRATES.lastIndex)
+            binding.tvStudioBitrateValue.text = CompressConfig.BITRATES[position].second
+            if (fromUser) binding.spinnerBitrate.setSelection(position)
+            updateStudioEstimate()
+        }
+        binding.spinnerAudioBitrateHw.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                updateStudioEstimate()
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+        }
+        binding.btnStudioDetails.setOnClickListener {
+            val show = binding.cardOriginalInfo.visibility != View.VISIBLE
+            binding.cardOriginalInfo.visibility = if (show) View.VISIBLE else View.GONE
+            binding.btnStudioDetails.setText(if (show) R.string.studio_video_hide_details else R.string.studio_video_details)
+        }
+    }
+
+    override fun onViewStateRestored(savedInstanceState: Bundle?) {
+        super.onViewStateRestored(savedInstanceState)
+        if (_binding == null) return
+        renderStudioChips(binding.spinnerFrameRateHw, binding.studioFpsHw)
+        renderStudioChips(binding.spinnerFrameRateSw, binding.studioFpsSw)
+        renderStudioResolutionChips()
+        val position = binding.spinnerBitrate.selectedItemPosition.coerceIn(0, CompressConfig.BITRATES.lastIndex)
+        binding.studioBitrateSlider.value = position.toFloat()
+        binding.tvStudioBitrateValue.text = CompressConfig.BITRATES[position].second
+        updateStudioEstimate()
+    }
+
+    private fun updateStudioSourceCard() {
+        val active = _binding ?: return
+        val info = studioMediaInfo
+        val path = videoPath
+        val batch = batchVideoUris.isNotEmpty()
+        active.btnSelectVideo.setText(if (path != null || batch) R.string.studio_video_change else R.string.studio_video_select)
+        active.tvStudioFileName.text = when {
+            batch -> getString(R.string.merge_selected_count, batchVideoUris.size)
+            path != null -> java.io.File(path).name
+            else -> getString(R.string.studio_video_no_file)
+        }
+        active.tvStudioFileMeta.text = when {
+            batch -> getString(R.string.studio_video_batch_estimate)
+            path == null -> getString(R.string.studio_video_select_hint)
+            info == null -> getString(R.string.studio_video_loading_info)
+            else -> {
+                val file = java.io.File(path)
+                val fields = mutableListOf(android.text.format.Formatter.formatFileSize(requireContext(), file.length()))
+                if (info.durationMs > 0) fields.add(formatTime(info.durationMs / 1000))
+                if (info.displayWidth > 0 && info.displayHeight > 0) fields.add("${info.displayWidth}×${info.displayHeight}")
+                fields.joinToString(" · ")
+            }
+        }
+        active.btnCompress.setText(if (batch) R.string.start_batch_compress else R.string.studio_video_compress)
+        updateStudioEstimate()
+    }
+
+    private fun updateStudioEstimate() {
+        val active = _binding ?: return
+        val info = studioMediaInfo
+        val label = when {
+            batchVideoUris.isNotEmpty() -> R.string.studio_video_batch_estimate
+            videoPath == null -> R.string.studio_video_select_for_estimate
+            !isHardwareTab -> R.string.studio_video_crf_estimate
+            info == null || info.durationMs <= 0 -> R.string.studio_video_info_unavailable
+            else -> null
+        }
+        if (label != null) {
+            active.tvStudioEstimate.setText(label)
+            active.tvStudioEstimateNote.visibility = View.GONE
+            return
+        }
+        info ?: return
+        val rate = CompressConfig.BITRATES.getOrNull(active.spinnerBitrate.selectedItemPosition)?.first ?: return
+        val audio = CompressConfig.AUDIO_ENCODERS.getOrNull(active.spinnerAudioHw.selectedItemPosition)?.first
+        val audioRate = when {
+            audio == "none" || info.audio == null -> 0L
+            audio == "copy" -> info.audioBitrate
+            else -> CompressConfig.AUDIO_BITRATES.getOrNull(active.spinnerAudioBitrateHw.selectedItemPosition)
+                ?.first?.toLongOrNull()?.times(1000) ?: 0L
+        }
+        // FLAC is variable-rate and not controlled by a target bitrate, so do not guess.
+        val videoOnly = info.audio != null && audio != "none" && (audioRate <= 0 || audio == "flac")
+        val bitsPerSecond = rate * 1000L + if (videoOnly) 0L else audioRate
+        val bytes = (bitsPerSecond * (info.durationMs / 1000.0) / 8.0).toLong()
+        active.tvStudioEstimate.text = "~" + android.text.format.Formatter.formatFileSize(requireContext(), bytes)
+        active.tvStudioEstimateNote.setText(if (videoOnly) R.string.studio_video_video_only_note else R.string.studio_video_estimate_note)
+        active.tvStudioEstimateNote.visibility = View.VISIBLE
     }
 
     private fun setupHelpButtons() {
@@ -323,6 +483,10 @@ class CompressFragment : Fragment() {
     private fun handleVideoSelected(uri: Uri) {
         val path = FileUtils.getPathFromUri(requireContext(), uri)
         if (path != null) {
+            // Changing the source to a single file replaces the current batch selection.
+            batchVideoUris.clear()
+            pathResultCache = null
+            studioMediaInfo = null
             videoPath = path
             inputVideoUri = uri
             lastOutputPath = null
@@ -333,12 +497,21 @@ class CompressFragment : Fragment() {
             sourceFileTimes = FileUtils.readFileTimes(path)
 
             binding.cardOriginalInfo.visibility = View.GONE
+            binding.btnStudioDetails.visibility = View.GONE
+            binding.btnStudioDetails.setText(R.string.studio_video_details)
+            updateResolutionOptions(null)
+            updateBatchUi()
             val scope = viewLifecycleOwner.lifecycleScope
             val probe = scope.async(Dispatchers.IO) { FFmpegService.probeMediaInfo(path) }
             originalVideoProbe = probe
             scope.launch {
                 val info = probe.await()
-                if (originalVideoProbe !== probe || info == null) return@launch
+                if (originalVideoProbe !== probe) return@launch
+                if (info == null) {
+                    binding.tvStudioFileMeta.setText(R.string.studio_video_info_unavailable)
+                    return@launch
+                }
+                studioMediaInfo = info
                 showVideoInfoCard(
                     card = binding.cardOriginalInfo,
                     title = binding.tvOriginalInfoTitle,
@@ -346,7 +519,10 @@ class CompressFragment : Fragment() {
                     info = info
                 )
                 binding.rowOriginalActions.visibility = View.VISIBLE
+                binding.cardOriginalInfo.visibility = View.GONE
+                binding.btnStudioDetails.visibility = View.VISIBLE
                 updateResolutionOptions(info)
+                updateStudioSourceCard()
             }
         } else {
             Toast.makeText(requireContext(), getString(R.string.cannot_get_path), Toast.LENGTH_SHORT).show()
@@ -384,6 +560,7 @@ class CompressFragment : Fragment() {
         binding.spinnerResolutionHw.setSelection(0)
 
         SoftwarePanel.updateResolutionOptions(binding, options)
+        renderStudioResolutionChips()
     }
 
 
@@ -515,6 +692,7 @@ class CompressFragment : Fragment() {
         // Show full filenames with extension
         val fileNames = results.joinToString(", ") { java.io.File(it.path).name }
         binding.tvBatchStatus.text = getString(R.string.batch_selected_count, batchVideoUris.size, parts.joinToString(", ")) + "\n" + fileNames
+        updateStudioSourceCard()
     }
 
     private fun showBatchConfirmDialog() {

@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/gray_800">
-
+    android:background="@color/gray_800"
+    android:fitsSystemWindows="true" >
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="@color/gray_700" />
-
+        android:background="?attr/colorSurfaceContainer" />
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -18,19 +18,18 @@
         android:text="@string/tab_order_hint"
         android:textColor="@color/gray_400"
         android:textSize="14sp" />
-
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerView"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1" />
-
+        android:layout_weight="1"
+        android:paddingHorizontal="8dp"
+        android:clipToPadding="false" />
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:padding="16dp">
-
+        android:padding="16dp" >
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnReset"
             android:layout_width="0dp"
@@ -39,7 +38,6 @@
             android:layout_marginEnd="8dp"
             android:text="@string/reset"
             style="@style/Widget.Material3.Button.OutlinedButton" />
-
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSave"
             android:layout_width="0dp"
@@ -48,5 +46,4 @@
             android:layout_marginStart="8dp"
             android:text="@string/save" />
     </LinearLayout>
-
 </LinearLayout>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_audio_no_file">No file selected</string>
+    <string name="studio_audio_select_hint">Choose a local media file</string>
+    <string name="studio_audio_output_format">Output format</string>
+    <string name="studio_audio_original_format">Same as source audio</string>
+    <string name="studio_audio_extract_copy">Preserve the source audio codec without re-encoding</string>
+    <string name="studio_audio_extract">Extract audio</string>
+    <string name="studio_audio_change">Change</string>
+    <string name="studio_audio_loading">Reading media information…</string>
+    <string name="studio_audio_no_track">No audio track detected</string>
+    <string name="studio_audio_estimate_unknown">Estimated size: unavailable</string>
+    <string name="studio_audio_estimate">Estimated size: ~%1$.1f MB</string>
+    <string name="studio_audio_estimate_help">Based on duration and target bitrates, excluding container overhead; actual size may vary.</string>
+    <string name="studio_audio_empty_editor">No audio loaded</string>
+</resources>

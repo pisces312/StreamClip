@@ -95,11 +95,14 @@ class MergeFragment : Fragment() {
         binding.btnExecute.setOnClickListener {
             executeMerge()
         }
+        updateUi()
     }
 
     private fun updateUi() {
         binding.tvVideoCount.text = getString(R.string.merge_selected_count, videoUris.size)
         binding.btnExecute.isEnabled = videoUris.size >= 2
+        binding.studioMergeEmpty.visibility = if (videoUris.isEmpty()) View.VISIBLE else View.GONE
+        binding.recyclerView.visibility = if (videoUris.isEmpty()) View.GONE else View.VISIBLE
     }
 
     private fun updateInputStatus() {

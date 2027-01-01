@@ -111,7 +111,12 @@ class AudioCompressFragment : Fragment() {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
                 val encoder = CompressConfig.AUDIO_ENCODERS[position].first
                 binding.panelAudioOptions.visibility = if (encoder == "copy" || encoder == "none") View.GONE else View.VISIBLE
+                updateEstimate()
             }
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+        binding.spinnerAudioBitrate.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) { updateEstimate() }
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
         binding.panelAudioOptions.visibility = View.VISIBLE // AAC default (index 2)
@@ -177,15 +182,20 @@ class AudioCompressFragment : Fragment() {
         val path = FileUtils.getPathFromUri(requireContext(), uri)
         if (path != null) {
             videoPath = path
+            binding.btnSelectVideo.text = getString(R.string.studio_audio_change)
+            binding.tvOriginalPath.text = inputDisplayName(uri, path)
+            binding.tvOriginalInfo.text = getString(R.string.studio_audio_loading)
             binding.cardOutputInfo.visibility = View.GONE
             SettingsManager.setLastVideoDir(requireContext(), uri)
             sourceFileTimes = FileUtils.readFileTimes(path)
             isAudioOnlyInput = false
             originalMediaInfo = null
+            updateEstimate()
 
             lifecycleScope.launch(Dispatchers.IO) {
                 val info = FFmpegService.probeMediaInfo(path)
                 withContext(Dispatchers.Main) {
+                    if (_binding == null || videoPath != path) return@withContext
                     if (info != null) {
                         originalMediaInfo = info
                         isAudioOnlyInput = info.video == null
@@ -196,6 +206,9 @@ class AudioCompressFragment : Fragment() {
                         } else {
                             Toast.makeText(requireContext(), R.string.info_format_error, Toast.LENGTH_SHORT).show()
                         }
+                        updateEstimate()
+                    } else {
+                        binding.tvOriginalInfo.text = getString(R.string.studio_audio_select_hint)
                     }
                 }
             }
@@ -204,28 +217,51 @@ class AudioCompressFragment : Fragment() {
         }
     }
 
+    private fun inputDisplayName(uri: Uri, path: String): String {
+        return runCatching {
+            requireContext().contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst()) cursor.getString(0) else null
+            }
+        }.getOrNull() ?: java.io.File(path).name
+    }
+
     private fun showAudioInfo(path: String, info: com.pisces312.streamclip.model.MediaInfo) {
-        binding.tvOriginalPath.text = path
         val fileSizeMB = java.io.File(path).let { f -> if (f.exists()) "%.1f MB".format(f.length() / (1024.0 * 1024.0)) else "N/A" }
         val lines = mutableListOf<String>()
-        lines.add("${getString(R.string.info_size)}: $fileSizeMB")
+        lines.add(listOfNotNull(fileSizeMB, info.durationMs.takeIf { it >= 0 }?.let { "%02d:%02d".format(it / 60000, (it / 1000) % 60) }).joinToString(" • "))
         val audio = info.audio
         lines.add("${getString(R.string.info_audio)}: ${audio?.codec ?: ""} ${info.audioSampleRate}Hz ${audio?.channelLayout ?: ""}")
         if (info.creationTime.isNotEmpty()) lines.add("${getString(R.string.info_creation_time)}: ${info.creationTime}")
         binding.tvOriginalInfo.text = lines.joinToString("\n")
-        binding.cardOriginalInfo.visibility = View.VISIBLE
     }
 
     private fun showVideoInfo() {
         val info = originalMediaInfo ?: return
-        binding.tvOriginalPath.text = info.path
         val fileSizeMB = java.io.File(info.path).let { f -> if (f.exists()) "%.1f MB".format(f.length() / (1024.0 * 1024.0)) else "N/A" }
         val lines = mutableListOf<String>()
-        lines.add("${getString(R.string.info_size)}: $fileSizeMB")
+        lines.add(listOfNotNull(fileSizeMB, info.durationMs.takeIf { it >= 0 }?.let { "%02d:%02d".format(it / 60000, (it / 1000) % 60) }).joinToString(" • "))
         lines.add("${getString(R.string.info_video)}: ${info.videoCodec} ${info.resolution} ${info.frameRate}")
         if (info.audioCodec.isNotEmpty()) lines.add("${getString(R.string.info_audio)}: ${info.audioCodec} ${info.audioSampleRateStr} ${info.audioBitrateKbps}")
         binding.tvOriginalInfo.text = lines.joinToString("\n")
-        binding.cardOriginalInfo.visibility = View.VISIBLE
+    }
+
+    private fun updateEstimate() {
+        val view = _binding ?: return
+        val info = originalMediaInfo
+        val encoder = CompressConfig.AUDIO_ENCODERS.getOrNull(view.spinnerAudioEncoder.selectedItemPosition)?.first
+        val bitrate = CompressConfig.AUDIO_BITRATES.getOrNull(view.spinnerAudioBitrate.selectedItemPosition)?.first
+        val videoRate = if (info?.video == null) 0L else info.videoBitrate.takeIf { it > 0 }
+        val audioRate = when (encoder) {
+            "none" -> 0L
+            "copy" -> if (info?.audio == null) 0L else info.audioBitrate.takeIf { it > 0 }
+            "aac", "libmp3lame" -> bitrate?.toLongOrNull()?.times(1000)
+            else -> null
+        }
+        val estimate = if (info != null && info.durationMs > 0 && videoRate != null && audioRate != null && videoRate + audioRate > 0) {
+            (videoRate.toDouble() + audioRate.toDouble()) * info.durationSec / 8_000_000.0
+        } else null
+        view.tvEstimate.text = if (estimate != null) getString(R.string.studio_audio_estimate, estimate)
+        else getString(R.string.studio_audio_estimate_unknown)
     }
 
     private fun executeCompress() {

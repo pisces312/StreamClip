@@ -95,7 +95,8 @@ class MetadataFragment : Fragment() {
         }
 
         videoPath = path
-        binding.etVideoPath.setText(path)
+        binding.etVideoPath.setText(File(path).name)
+        binding.etVideoPath.contentDescription = path
 
         setLoading(true)
         val job = viewLifecycleOwner.lifecycleScope.launch {

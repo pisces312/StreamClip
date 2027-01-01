@@ -246,8 +246,8 @@ class TrimSimpleFragment : Fragment() {
         active.emptyTitle.setText(title)
         active.emptyDescription.setText(description)
         val visibility = if (ready) View.VISIBLE else View.GONE
-        active.tvFileName.visibility = visibility
-        active.tvDuration.visibility = visibility
+        active.studioTrimSource.visibility = visibility
+        active.btnSelectVideo.setText(if (ready) R.string.studio_video_change else R.string.select_video)
         active.videoContainer.visibility = visibility
         active.trimSeekBar.visibility = visibility
         active.timeInputRow.visibility = visibility

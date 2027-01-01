@@ -1,0 +1,14 @@
+<resources>
+    <string name="studio_back">返回</string>
+    <string name="studio_queue_active">批处理任务，%1$d 个进行中或排队</string>
+    <string name="studio_tab_trim">裁剪</string>
+    <string name="studio_tab_merge">合并</string>
+    <string name="studio_tab_compress">压缩</string>
+    <string name="studio_tab_extract">提取</string>
+    <string name="studio_tab_audio_compress">压缩</string>
+    <string name="studio_tab_audio_editor">编辑</string>
+    <string name="studio_tab_metadata">元数据</string>
+    <string name="studio_tab_custom">命令</string>
+    <string name="studio_tab_trim2">裁剪+</string>
+    <string name="studio_tab_native">原生压缩</string>
+</resources>

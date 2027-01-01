@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="studio_tools_metadata_no_transcode">Edit tags without re-encoding</string>
+  <string name="studio_tools_preferences">Preferences</string>
+  <string name="studio_tools_utilities">Utilities</string>
+  <string name="studio_tools_support">Support</string>
+    <string name="studio_tools_retry">Retry</string>
+</resources>

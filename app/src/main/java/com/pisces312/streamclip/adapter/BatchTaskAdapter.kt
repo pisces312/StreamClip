@@ -70,16 +70,19 @@ class BatchTaskAdapter(
         when (task.status) {
             TaskStatus.FAILED -> {
                 binding.btnAction.setImageResource(android.R.drawable.ic_menu_revert)
+                binding.btnAction.contentDescription = ctx.getString(R.string.studio_tools_retry)
                 binding.btnAction.setOnClickListener { onRetry(task.id) }
                 binding.btnAction.isVisible = true
             }
             TaskStatus.RUNNING, TaskStatus.PENDING -> {
                 binding.btnAction.setImageResource(android.R.drawable.ic_menu_close_clear_cancel)
+                binding.btnAction.contentDescription = ctx.getString(R.string.cancel)
                 binding.btnAction.setOnClickListener { onCancel(task.id) }
                 binding.btnAction.isVisible = true
             }
             TaskStatus.COMPLETED -> {
                 binding.btnAction.setImageResource(android.R.drawable.ic_menu_gallery)
+                binding.btnAction.contentDescription = ctx.getString(R.string.open_video)
                 binding.btnAction.setOnClickListener { onOpen(task.outputPath) }
                 binding.btnAction.isVisible = true
             }
