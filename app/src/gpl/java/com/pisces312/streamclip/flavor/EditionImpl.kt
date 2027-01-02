@@ -1,6 +1,5 @@
 package com.pisces312.streamclip.flavor
 
-import com.pisces312.streamclip.BuildConfig
 import com.pisces312.streamclip.R
 import com.pisces312.streamclip.model.CompressConfig
 import com.pisces312.streamclip.model.SW_ENCODERS
@@ -9,7 +8,7 @@ import com.pisces312.streamclip.util.OssComponent
 /**
  * GPL flavor：软硬编。
  *
- * 依赖的 ffmpeg-kit-next 9.0.2 编入了 x264 / x265（`--enable-gpl`），
+ * 依赖的 ffmpeg-kit-next 9.1.0-gpl 编入了 x264 / x265（`--enable-gpl`），
  * 与 FFmpeg 链接后整包按 GPL-3.0 分发；应用源码本身仍为 Apache-2.0。
  */
 object EditionImpl : Edition {
@@ -34,11 +33,12 @@ object EditionImpl : Edition {
         ),
         OssComponent(
             name = "FFmpegKitNext",
-            version = if (BuildConfig.FFMPEG_KIT_LOCAL_91) "9.1.0" else "9.0.2",
+            version = "9.1.0",
             license = "LGPL-3.0",
             licenseRes = R.raw.license_ffmpegkit,
             url = "https://github.com/pisces312/ffmpeg-kit-next",
-            coordinate = if (BuildConfig.FFMPEG_KIT_LOCAL_91) "Local 9.1.0 GPL AAR; pisces/v9.1.0-android, NDK r27d / API 26" else "pisces312 fork @ pisces/v9.0.2，NDK r27d / aarch64-linux-android26"
+            coordinate = "io.github.pisces312:ffmpeg-kit-next:9.1.0-gpl — " +
+                "pisces312 fork @ b8c79892 (pisces/v9.1.0-android), NDK r27d / aarch64-linux-android26"
         ),
         OssComponent(
             name = "x264",

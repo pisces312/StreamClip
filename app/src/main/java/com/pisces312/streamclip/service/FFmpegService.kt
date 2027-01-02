@@ -7,9 +7,7 @@ import com.arthenica.ffmpegkit.FFmpegKitConfig
 import com.arthenica.ffmpegkit.FFmpegSession
 import com.arthenica.ffmpegkit.FFprobeKit
 import com.arthenica.ffmpegkit.ReturnCode
-import com.arthenica.ffmpegkit.SessionState
 import com.arthenica.ffmpegkit.StatisticsCallback
-import com.pisces312.streamclip.BuildConfig
 import com.pisces312.streamclip.model.CompressConfig
 import com.pisces312.streamclip.util.LogCollector
 import com.pisces312.streamclip.util.Mp4MetadataUtils
@@ -235,12 +233,10 @@ object FFmpegService {
             completion.await()
         } catch (e: CancellationException) {
             // The native session may still be queued when its job is cancelled. Wait for its
-            // completion callback before callers clean up the output, and cancel once it starts.
+            // completion callback before callers clean up the output. 9.1 can cancel queued sessions.
             withContext(NonCancellable) {
                 while (!completion.isCompleted) {
-                    if (BuildConfig.FFMPEG_KIT_LOCAL_91 || session.getState() == SessionState.RUNNING) {
-                        FFmpegKit.cancel(sessionId)
-                    }
+                    FFmpegKit.cancel(sessionId)
                     withTimeoutOrNull(50L) { completion.await() }
                 }
             }

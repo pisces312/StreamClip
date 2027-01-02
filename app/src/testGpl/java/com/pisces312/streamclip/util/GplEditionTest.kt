@@ -1,6 +1,5 @@
 package com.pisces312.streamclip.util
 
-import com.pisces312.streamclip.BuildConfig
 import com.pisces312.streamclip.flavor.EditionImpl
 import com.pisces312.streamclip.model.CompressConfig
 import com.pisces312.streamclip.model.SW_ENCODERS
@@ -9,7 +8,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * GPL flavor 守门测试：软硬编齐全，原生清单覆盖 9.0.2 AAR 实际编入的全部静态库。
+ * GPL flavor 守门测试：软硬编齐全，原生清单覆盖 9.1.0-gpl AAR 实际编入的全部静态库。
  */
 class GplEditionTest {
 
@@ -31,8 +30,8 @@ class GplEditionTest {
         val ffmpeg = components.first { it.name == "FFmpeg" }
         assertEquals("GPL-3.0", ffmpeg.license)
         val kit = components.first { it.name == "FFmpegKitNext" }
-        assertEquals(if (BuildConfig.FFMPEG_KIT_LOCAL_91) "9.1.0" else "9.0.2", kit.version)
-        assertEquals(BuildConfig.FFMPEG_KIT_LOCAL_91, kit.coordinate.orEmpty().startsWith("Local 9.1.0"))
+        assertEquals("9.1.0", kit.version)
+        assertTrue(kit.coordinate.orEmpty().startsWith("io.github.pisces312:ffmpeg-kit-next:9.1.0-gpl —"))
     }
 
     @Test

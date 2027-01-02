@@ -79,9 +79,9 @@ Keeps the screen awake during processing (enabled by default).
 ## 🏗 Tech Stack
 
 - Kotlin + Android SDK 37 (minSdk 26)
-- FFmpeg n9.0.2 + ffmpeg-kit-next (arm64 self-built; standard edition 9.0.3 is LGPL, GPL edition 9.0.2 includes x264/x265)
-  - Standard edition source: [ffmpeg-kit-next](https://github.com/pisces312/ffmpeg-kit-next) branch `pisces/v9.0.3-lgpl`
-  - GPL edition source: [ffmpeg-kit-next](https://github.com/pisces312/ffmpeg-kit-next) branch `pisces/v9.0.2`
+- FFmpeg n9.1 + ffmpeg-kit-next (arm64 self-built; standard edition 9.1.0-lgpl is LGPL, GPL edition 9.1.0-gpl includes x264/x265)
+  - Standard edition source: [ffmpeg-kit-next](https://github.com/pisces312/ffmpeg-kit-next) branch `pisces/v9.1.0-android`
+  - GPL edition source: [ffmpeg-kit-next](https://github.com/pisces312/ffmpeg-kit-next) branch `pisces/v9.1.0-android`
 - Material Design 3
 - ViewPager2 + TabLayout
 
@@ -152,7 +152,7 @@ If this project helps you, consider supporting maintenance:
 
 Application source code is licensed under [Apache-2.0](LICENSE).
 
-- **Standard edition (`apache`)**: hardware encoding only, built on LGPL ffmpeg-kit-next 9.0.3, no GPL components.
+- **Standard edition (`apache`)**: hardware encoding only, built on LGPL ffmpeg-kit-next 9.1.0-lgpl, no GPL components.
 - **GPL edition (`gpl`)**: links x264 / x265 / FFmpeg and is distributed as a GPL-3.0 combined work; see [GPL_COMPLIANCE.md](GPL_COMPLIANCE.md).
 
 Previously released versions (≤ 2.3.1) remain GPL-3.0; their existing grants cannot be revoked.

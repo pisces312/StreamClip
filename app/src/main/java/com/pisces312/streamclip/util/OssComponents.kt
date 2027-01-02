@@ -1,6 +1,5 @@
 package com.pisces312.streamclip.util
 
-import com.pisces312.streamclip.BuildConfig
 import com.pisces312.streamclip.R
 import com.pisces312.streamclip.flavor.EditionImpl
 
@@ -38,7 +37,7 @@ data class OssComponent(
 object OssComponents {
 
     /** native 未加载或返回值无法解析时的兜底版本（FFmpeg 源码版本，两个 flavor 相同）。 */
-    private val FFMPEG_VERSION_FALLBACK = if (BuildConfig.FFMPEG_KIT_LOCAL_91) "9.1" else "9.0.2"
+    private const val FFMPEG_VERSION_FALLBACK = "9.1"
 
     private val VERSION_PATTERN = Regex("""\d+\.\d+(?:\.\d+)?""")
 

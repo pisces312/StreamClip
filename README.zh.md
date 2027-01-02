@@ -79,9 +79,9 @@
 ## 🏗 技术栈
 
 - Kotlin + Android SDK 37（minSdk 26）
-- FFmpeg n9.0.2 + ffmpeg-kit-next（arm64 自编译；标准版 9.0.3 为 LGPL，GPL 版 9.0.2 含 x264/x265）
-  - 标准版构建源码：[ffmpeg-kit-next](https://github.com/pisces312/ffmpeg-kit-next) 分支 `pisces/v9.0.3-lgpl`
-  - GPL 版构建源码：[ffmpeg-kit-next](https://github.com/pisces312/ffmpeg-kit-next) 分支 `pisces/v9.0.2`
+- FFmpeg n9.1 + ffmpeg-kit-next（arm64 自编译；标准版 9.1.0-lgpl 为 LGPL，GPL 版 9.1.0-gpl 含 x264/x265）
+  - 标准版构建源码：[ffmpeg-kit-next](https://github.com/pisces312/ffmpeg-kit-next) 分支 `pisces/v9.1.0-android`
+  - GPL 版构建源码：[ffmpeg-kit-next](https://github.com/pisces312/ffmpeg-kit-next) 分支 `pisces/v9.1.0-android`
 - Material Design 3
 - ViewPager2 + TabLayout
 
@@ -152,7 +152,7 @@
 
 应用源码以 [Apache-2.0](LICENSE) 发布。
 
-- **标准版（`apache`）**：仅硬编码，依赖 LGPL 版 ffmpeg-kit-next 9.0.3，不含任何 GPL 组件。
+- **标准版（`apache`）**：仅硬编码，依赖 LGPL 版 ffmpeg-kit-next 9.1.0-lgpl，不含任何 GPL 组件。
 - **GPL 版（`gpl`）**：链接 x264 / x265 / FFmpeg，整包按 GPL-3.0 分发；义务与对应源码见 [GPL_COMPLIANCE.md](GPL_COMPLIANCE.md)。
 
 已发布的旧版本（≤ 2.3.1）保持 GPL-3.0，其既有授权不可撤回。

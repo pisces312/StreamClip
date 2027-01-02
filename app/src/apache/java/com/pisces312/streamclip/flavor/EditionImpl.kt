@@ -1,13 +1,12 @@
 package com.pisces312.streamclip.flavor
 
-import com.pisces312.streamclip.BuildConfig
 import com.pisces312.streamclip.R
 import com.pisces312.streamclip.util.OssComponent
 
 /**
  * Apache flavor：仅 MediaCodec 硬编码。
  *
- * 依赖的 ffmpeg-kit-next 9.0.3 去掉了 `--enable-gpl` / x264 / x265，
+ * 依赖的 ffmpeg-kit-next 9.1.0-lgpl 去掉了 `--enable-gpl` / x264 / x265，
  * FFmpeg 与 FFmpegKitNext 均为 LGPL-3.0，因此组件清单里没有 GPL 条目。
  */
 object EditionImpl : Edition {
@@ -30,12 +29,12 @@ object EditionImpl : Edition {
         ),
         OssComponent(
             name = "FFmpegKitNext",
-            version = if (BuildConfig.FFMPEG_KIT_LOCAL_91) "9.1.0" else "9.0.3",
+            version = "9.1.0",
             license = "LGPL-3.0",
             licenseRes = R.raw.license_ffmpegkit,
             url = "https://github.com/pisces312/ffmpeg-kit-next",
-            coordinate = if (BuildConfig.FFMPEG_KIT_LOCAL_91) "Local 9.1.0 LGPL AAR; pisces/v9.1.0-android, NDK r27d / API 26" else "io.github.pisces312:ffmpeg-kit-next:9.0.3 — " +
-                "pisces312 fork @ pisces/v9.0.3-lgpl，NDK r27d / aarch64-linux-android26，仅 LGPL 组件"
+            coordinate = "io.github.pisces312:ffmpeg-kit-next:9.1.0-lgpl — " +
+                "pisces312 fork @ b8c79892 (pisces/v9.1.0-android), NDK r27d / aarch64-linux-android26"
         ),
         OssComponent(
             name = "LAME",

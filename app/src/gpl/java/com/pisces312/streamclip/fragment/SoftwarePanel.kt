@@ -8,7 +8,7 @@ import com.pisces312.streamclip.model.CompressConfig
 import com.pisces312.streamclip.model.SW_ENCODERS
 
 /**
- * GPL flavor：压缩页「软编码」页签与面板（libx264 / libx265，来自含 GPL 组件的 9.0.2 AAR）。
+ * GPL flavor：压缩页「软编码」页签与面板（libx264 / libx265，来自含 GPL 组件的 9.1.0-gpl AAR）。
  *
  * Apache flavor 由 `src/apache` 下的同名对象提供无软编实现。
  */

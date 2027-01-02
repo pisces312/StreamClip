@@ -32,8 +32,8 @@ the Free Software Foundation, either version 3 of the License, or
 
 | 组件 | 版本 | 许可证 | 源码地址 |
 |------|------|--------|---------|
-| FFmpeg | n9.0.2 | GPL-3.0 | https://github.com/FFmpeg/FFmpeg |
-| FFmpegKitNext | 9.0.2（pisces312 fork） | LGPL-3.0 | https://github.com/pisces312/ffmpeg-kit-next |
+| FFmpeg | n9.1 | GPL-3.0 | https://github.com/FFmpeg/FFmpeg |
+| FFmpegKitNext | 9.1.0-gpl（pisces312 fork） | LGPL-3.0 | https://github.com/pisces312/ffmpeg-kit-next |
 | x264 | BUILD 165（`b35605a`） | GPL-2.0+ | https://code.videolan.org/videolan/x264 |
 | x265 | 4.2 / BUILD 216（tag `4.2`） | GPL-2.0+ | https://bitbucket.org/multicoreware/x265_git |
 | LAME | 4.0 | LGPL-2.0 | https://lame.sourceforge.io |
@@ -69,13 +69,15 @@ the Free Software Foundation, either version 3 of the License, or
 ### FFmpegKitNext 定制构建
 
 本应用使用的 FFmpegKitNext 为基于官方源码的定制构建，包含以下修改：
-- 基于 **FFmpeg n9.0.2** 源码
+- 基于 **FFmpeg n9.1** 源码
 - 仅编译 arm64-v8a 架构（NDK r27d，`aarch64-linux-android26`）
 - 静态链接 x264、x265、LAME 4.0、libiconv 1.17、zlib，并启用 MediaCodec 硬编硬解
 - 启用 `--enable-version3`（FFmpegKitNext 强制），未启用 `--enable-nonfree`
 
 定制构建脚本和文档：
-**https://github.com/pisces312/ffmpeg-kit-next**
+**https://github.com/pisces312/ffmpeg-kit-next/tree/b8c79892c7aec93d0d81f783afecac1bab3cbb8b**
+
+Maven Central: `io.github.pisces312:ffmpeg-kit-next:9.1.0-gpl`。同一源码的 LGPL 独立构建为 `9.1.0-lgpl`。
 
 原始 FFmpegKitNext 源码：
 **https://github.com/arthenica/ffmpeg-kit-next**

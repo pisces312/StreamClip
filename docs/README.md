@@ -6,3 +6,4 @@
 | --- | --- |
 | Windows 构建、签名、模拟器、单测 | [构建与测试](build-and-test.md) |
 | 手机上的 aarch64 构建 | [Termux + proot Ubuntu](build-on-termux-ubuntu.md) |
+| FFmpeg 9.1 Maven 集成与回归 | [FFmpegKitNext 9.1](ffmpeg-9.1-local.md) |
