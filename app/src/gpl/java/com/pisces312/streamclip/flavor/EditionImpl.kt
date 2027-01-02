@@ -1,5 +1,6 @@
 package com.pisces312.streamclip.flavor
 
+import com.pisces312.streamclip.BuildConfig
 import com.pisces312.streamclip.R
 import com.pisces312.streamclip.model.CompressConfig
 import com.pisces312.streamclip.model.SW_ENCODERS
@@ -33,11 +34,11 @@ object EditionImpl : Edition {
         ),
         OssComponent(
             name = "FFmpegKitNext",
-            version = "9.0.2",
+            version = if (BuildConfig.FFMPEG_KIT_LOCAL_91) "9.1.0" else "9.0.2",
             license = "LGPL-3.0",
             licenseRes = R.raw.license_ffmpegkit,
             url = "https://github.com/pisces312/ffmpeg-kit-next",
-            coordinate = "pisces312 fork @ pisces/v9.0.2，NDK r27d / aarch64-linux-android26"
+            coordinate = if (BuildConfig.FFMPEG_KIT_LOCAL_91) "Local 9.1.0 GPL AAR; pisces/v9.1.0-android, NDK r27d / API 26" else "pisces312 fork @ pisces/v9.0.2，NDK r27d / aarch64-linux-android26"
         ),
         OssComponent(
             name = "x264",

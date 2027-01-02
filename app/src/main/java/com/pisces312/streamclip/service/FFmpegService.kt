@@ -9,6 +9,7 @@ import com.arthenica.ffmpegkit.FFprobeKit
 import com.arthenica.ffmpegkit.ReturnCode
 import com.arthenica.ffmpegkit.SessionState
 import com.arthenica.ffmpegkit.StatisticsCallback
+import com.pisces312.streamclip.BuildConfig
 import com.pisces312.streamclip.model.CompressConfig
 import com.pisces312.streamclip.util.LogCollector
 import com.pisces312.streamclip.util.Mp4MetadataUtils
@@ -240,7 +241,9 @@ object FFmpegService {
             // completion callback before callers clean up the output, and cancel once it starts.
             withContext(NonCancellable) {
                 while (!completion.isCompleted) {
-                    if (session.getState() == SessionState.RUNNING) FFmpegKit.cancel(sessionId)
+                    if (BuildConfig.FFMPEG_KIT_LOCAL_91 || session.getState() == SessionState.RUNNING) {
+                        FFmpegKit.cancel(sessionId)
+                    }
                     withTimeoutOrNull(50L) { completion.await() }
                 }
             }

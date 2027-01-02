@@ -1,5 +1,6 @@
 package com.pisces312.streamclip.util
 
+import com.pisces312.streamclip.BuildConfig
 import com.pisces312.streamclip.flavor.EditionImpl
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -33,7 +34,8 @@ class ApacheEditionTest {
             ffmpeg.coordinate.orEmpty().contains("--enable-gpl --")
         )
         val kit = components.first { it.name == "FFmpegKitNext" }
-        assertEquals("9.0.3", kit.version)
+        assertEquals(if (BuildConfig.FFMPEG_KIT_LOCAL_91) "9.1.0" else "9.0.3", kit.version)
+        assertEquals(BuildConfig.FFMPEG_KIT_LOCAL_91, kit.coordinate.orEmpty().startsWith("Local 9.1.0"))
     }
 
     @Test
