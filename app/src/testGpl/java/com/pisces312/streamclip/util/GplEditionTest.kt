@@ -1,5 +1,6 @@
 package com.pisces312.streamclip.util
 
+import com.pisces312.streamclip.BuildConfig
 import com.pisces312.streamclip.flavor.EditionImpl
 import com.pisces312.streamclip.model.CompressConfig
 import com.pisces312.streamclip.model.SW_ENCODERS
@@ -30,7 +31,8 @@ class GplEditionTest {
         val ffmpeg = components.first { it.name == "FFmpeg" }
         assertEquals("GPL-3.0", ffmpeg.license)
         val kit = components.first { it.name == "FFmpegKitNext" }
-        assertEquals("9.0.2", kit.version)
+        assertEquals(if (BuildConfig.FFMPEG_KIT_LOCAL_91) "9.1.0" else "9.0.2", kit.version)
+        assertEquals(BuildConfig.FFMPEG_KIT_LOCAL_91, kit.coordinate.orEmpty().startsWith("Local 9.1.0"))
     }
 
     @Test

@@ -2,6 +2,13 @@ plugins {
     id("com.android.application")
 }
 
+/*
+ * Local engine experiment: don't bundle native binaries in Git or depend on an
+ * unpublished Maven artifact. Explicitly select the tested 9.1 AAR directory.
+ */
+val ffmpegKit91AarDir = providers.gradleProperty("ffmpegKit91AarDir").orNull
+val useLocalFfmpeg91 = ffmpegKit91AarDir != null
+
 android {
     namespace = "com.pisces312.streamclip"
     compileSdk = 37
@@ -12,6 +19,8 @@ android {
         targetSdk = 37
         versionCode = 19
         versionName = "2.4.1"
+        buildConfigField("boolean", "FFMPEG_KIT_LOCAL_91", useLocalFfmpeg91.toString())
+        testInstrumentationRunner = "com.pisces312.streamclip.EngineSmokeInstrumentation"
     }
 
     // 同一份源码产两个发行版：
@@ -102,8 +111,17 @@ dependencies {
     // - apache：9.0.3 = 去掉 --enable-gpl / x264 / x265 的 LGPL-3.0 构建（仅硬编）
     // - gpl：  9.0.2 = 含 x264 / x265 的 GPL-3.0 构建（软硬编）
     // AAR 为 Kotlin 实现，POM 声明 api smart-exception-java:0.2.1，由传递依赖带入。
-    add("apacheImplementation", "io.github.pisces312:ffmpeg-kit-next:9.0.3")
-    add("gplImplementation", "io.github.pisces312:ffmpeg-kit-next:9.0.2")
+    if (useLocalFfmpeg91) {
+        val dir = rootProject.file(requireNotNull(ffmpegKit91AarDir))
+        val lgpl = dir.resolve("ffmpeg-kit-next-9.1.0-lgpl-arm64.aar")
+        val gpl = dir.resolve("ffmpeg-kit-next-9.1.0-gpl-arm64.aar")
+        require(lgpl.isFile && gpl.isFile) { "Both verified FFmpegKitNext 9.1 AARs are required in: $dir" }
+        add("apacheImplementation", files(lgpl))
+        add("gplImplementation", files(gpl))
+    } else {
+        add("apacheImplementation", "io.github.pisces312:ffmpeg-kit-next:9.0.3")
+        add("gplImplementation", "io.github.pisces312:ffmpeg-kit-next:9.0.2")
+    }
     implementation("com.arthenica:smart-exception-java:0.2.1")
 
     // Media3 for video preview
