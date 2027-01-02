@@ -4,25 +4,25 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
-    android:background="@color/gray_800">
+    android:background="?attr/colorSurface">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/tilLoadMode"
-        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="0dp"
         android:hint="@string/ae_load_mode_label"
-        app:boxBackgroundColor="@color/gray_700"
-        app:boxStrokeColor="@color/teal_200">
+        app:boxBackgroundColor="?attr/colorSurfaceContainer"
+        app:boxStrokeColor="?attr/colorSecondary">
 
         <com.google.android.material.textfield.MaterialAutoCompleteTextView
             android:id="@+id/spinnerLoadMode"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:inputType="none"
-            android:textColor="@color/white"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="14sp" />
     </com.google.android.material.textfield.TextInputLayout>
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:layout_marginTop="16dp" android:background="@drawable/bg_studio_card" android:padding="14dp">
@@ -31,14 +31,14 @@
         android:layout_height="80dp"
         android:src="@drawable/ic_audio_wave"
         android:alpha="0.8"
-        app:tint="@color/teal_200" />
+        app:tint="?attr/colorSecondary" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
         android:text="@string/studio_audio_empty_editor"
-        android:textColor="@color/white"
+        android:textColor="?attr/colorOnSurface"
         android:textSize="18sp"
         android:textStyle="bold" />
 
@@ -47,7 +47,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:text="@string/audio_editor_subtitle"
-        android:gravity="center" android:textColor="@color/gray_500"
+        android:gravity="center" android:textColor="?attr/colorOnSurfaceVariant"
         android:textSize="14sp" />
 
 </LinearLayout>
@@ -69,7 +69,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
         android:text="@string/ae_record"
-        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+        style="@style/Widget.Material3.Button.OutlinedButton"
         app:cornerRadius="16dp"
         app:icon="@drawable/ic_mic"
         app:iconGravity="textStart" />

@@ -4,13 +4,13 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:padding="16dp"
-    android:background="@color/gray_800">
+    android:background="?attr/colorSurface">
 
     <TextView
         android:id="@+id/tvSelectionInfo"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="@color/teal_200"
+        android:textColor="?attr/colorSecondary"
         android:textSize="14sp"
         android:paddingBottom="12dp" />
 
@@ -19,7 +19,7 @@
         android:layout_width="match_parent"
         android:layout_height="56dp"
         android:text="@string/ae_delete_selected"
-        android:textColor="@color/white"
+        android:textColor="?attr/colorOnSurface"
         android:textSize="15sp"
         android:gravity="center_vertical"
         android:background="?attr/selectableItemBackground" />
@@ -29,7 +29,7 @@
         android:layout_width="match_parent"
         android:layout_height="56dp"
         android:text="@string/ae_delete_others"
-        android:textColor="@color/white"
+        android:textColor="?attr/colorOnSurface"
         android:textSize="15sp"
         android:gravity="center_vertical"
         android:background="?attr/selectableItemBackground" />
@@ -39,7 +39,7 @@
         android:layout_width="match_parent"
         android:layout_height="56dp"
         android:text="@string/cancel"
-        android:textColor="#AAAAAA"
+        android:textColor="?attr/colorOnSurfaceVariant"
         android:textSize="15sp"
         android:gravity="center_vertical"
         android:background="?attr/selectableItemBackground" />

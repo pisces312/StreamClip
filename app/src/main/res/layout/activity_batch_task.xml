@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/gray_800"
+    android:background="?attr/colorSurface"
     android:fitsSystemWindows="true" >
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"
@@ -42,7 +42,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:textSize="12sp"
-            android:textColor="@color/gray_500" />
+            android:textColor="?attr/colorOnSurfaceVariant" />
     </LinearLayout>
     <com.google.android.material.tabs.TabLayout
         android:id="@+id/queueFilter"
@@ -55,8 +55,8 @@
         app:tabBackground="@drawable/studio_tools_filter"
         app:tabIndicatorColor="@android:color/transparent"
         app:tabRippleColor="@android:color/transparent"
-        app:tabTextColor="@color/gray_500"
-        app:tabSelectedTextColor="@color/studio_on_primary_container"
+        app:tabTextColor="?attr/colorOnSurfaceVariant"
+        app:tabSelectedTextColor="?attr/colorOnPrimaryContainer"
         app:tabGravity="center" >
         <com.google.android.material.tabs.TabItem
             android:layout_width="wrap_content"
@@ -99,7 +99,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/no_batch_tasks"
                 android:textSize="15sp"
-                android:textColor="@color/gray_500" />
+                android:textColor="?attr/colorOnSurfaceVariant" />
         </LinearLayout>
     </FrameLayout>
     <com.google.android.material.button.MaterialButton

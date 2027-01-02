@@ -11,4 +11,5 @@
     <string name="studio_tab_custom">Command</string>
     <string name="studio_tab_trim2">Trim+</string>
     <string name="studio_tab_native">Native</string>
+    <string name="studio_history">Processing history</string>
 </resources>

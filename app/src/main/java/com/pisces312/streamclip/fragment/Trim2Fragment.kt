@@ -235,6 +235,7 @@ class Trim2Fragment : Fragment() {
 
                 if (result.success) {
                     FileUtils.scanFile(requireContext(), outputFile)
+                    com.pisces312.streamclip.util.ProcessingHistoryStore.recordFile(requireContext(), outputFile, "trim")
                     // 恢复时间戳
                     sourceFileTimes?.let { (creation, modified) ->
                         FileUtils.applyFileTimes(outputFile.absolutePath, creation, modified)
@@ -274,6 +275,11 @@ class Trim2Fragment : Fragment() {
         val mins = totalMs / 60000
         val secs = (totalMs % 60000) / 1000
         return String.format("%02d:%02d", mins, secs)
+    }
+
+    override fun onPause() {
+        player?.pause()
+        super.onPause()
     }
 
     override fun onDestroyView() {

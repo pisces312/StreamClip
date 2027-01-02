@@ -39,6 +39,13 @@
             android:parentActivityName=".MainActivity"
             android:theme="@style/Theme.StreamClip" />
 
+        <activity android:name=".ui.ProcessingHistoryActivity" android:exported="false"
+            android:parentActivityName=".MainActivity" android:theme="@style/Theme.StreamClip" />
+        <activity android:name=".ui.HistoryAudioCompressActivity" android:exported="false"
+            android:parentActivityName=".ui.ProcessingHistoryActivity" android:theme="@style/Theme.StreamClip" />
+        <activity android:name=".ui.HistoryMergeActivity" android:exported="false"
+            android:parentActivityName=".ui.ProcessingHistoryActivity" android:theme="@style/Theme.StreamClip" />
+
         <activity
             android:name=".ui.BatchTaskActivity"
             android:exported="false"

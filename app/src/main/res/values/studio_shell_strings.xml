@@ -11,4 +11,5 @@
     <string name="studio_tab_custom">命令</string>
     <string name="studio_tab_trim2">裁剪+</string>
     <string name="studio_tab_native">原生压缩</string>
+    <string name="studio_history">处理历史</string>
 </resources>

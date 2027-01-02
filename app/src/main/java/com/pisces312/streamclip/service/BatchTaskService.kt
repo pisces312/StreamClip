@@ -236,6 +236,9 @@ class BatchTaskService : Service() {
                     this,
                     java.io.File(task.outputPath)
                 )
+                com.pisces312.streamclip.util.ProcessingHistoryStore.recordFile(
+                    this, java.io.File(task.outputPath), "batch"
+                )
                 val shootingDate = info?.creationTime.orEmpty()
                 if (shootingDate.isNotEmpty()) {
                     com.pisces312.streamclip.util.FileUtils.applyShootingDate(task.outputPath, shootingDate)

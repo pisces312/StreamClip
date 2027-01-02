@@ -42,6 +42,8 @@ class NativeCompressFragment : Fragment() {
     private var frameRateOptions: List<Pair<Int, String>> = emptyList()
     private var currentJob: kotlinx.coroutines.Job? = null
 
+    internal fun hasActiveWork(): Boolean = currentJob?.isActive == true
+
     private val pickVideo = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -330,6 +332,7 @@ class NativeCompressFragment : Fragment() {
                 if (result.isSuccess) {
                     LogCollector.i("NativeCompress", "Compress success: $outPath")
                     FileUtils.scanFile(requireContext(), File(outPath))
+                    com.pisces312.streamclip.util.ProcessingHistoryStore.recordFile(requireContext(), File(outPath), "native_compress")
                     showVideoInfoCard(
                         outPath,
                         binding.tvOutputInfo,

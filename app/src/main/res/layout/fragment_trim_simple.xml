@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:background="@color/gray_800">
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:background="?attr/colorSurface">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
         <com.google.android.material.button.MaterialButton android:id="@+id/btnSelectVideo" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/select_video" app:cornerRadius="16dp" />
         <LinearLayout android:id="@+id/emptyState" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:background="@drawable/bg_studio_card" android:gravity="center" android:orientation="vertical" android:padding="24dp">
@@ -11,8 +11,8 @@
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
                 <ImageView android:layout_width="40dp" android:layout_height="40dp" android:src="@drawable/ic_movie_edit" android:importantForAccessibility="no" app:tint="?attr/colorPrimary" android:padding="8dp" android:background="@drawable/bg_studio_card" android:layout_gravity="center_vertical" />
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" android:layout_marginStart="10dp">
-                    <TextView android:id="@+id/tvFileName" android:visibility="visible" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/white" android:textSize="14sp" android:ellipsize="middle" android:singleLine="true" />
-                    <TextView android:id="@+id/tvDuration" android:visibility="visible" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textColor="@color/teal_200" android:textSize="12sp" />
+                    <TextView android:id="@+id/tvFileName" android:visibility="visible" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="?attr/colorOnSurface" android:textSize="14sp" android:ellipsize="middle" android:singleLine="true" />
+                    <TextView android:id="@+id/tvDuration" android:visibility="visible" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textColor="?attr/colorSecondary" android:textSize="12sp" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
@@ -22,19 +22,19 @@
         </FrameLayout>
         <com.pisces312.streamclip.ui.TrimSeekBar android:id="@+id/trimSeekBar" android:visibility="gone" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="6dp" android:paddingHorizontal="12dp" android:background="@drawable/bg_studio_card" />
         <LinearLayout android:id="@+id/timeInputRow" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:orientation="horizontal" android:gravity="center_vertical">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/start_time" android:textColor="@color/white" android:textSize="14sp" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/btnStartTime" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="00:00" android:textColor="@color/white" android:textSize="14sp" app:cornerRadius="12dp" style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/start_time" android:textColor="?attr/colorOnSurface" android:textSize="14sp" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnStartTime" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="00:00" android:textColor="?attr/colorOnSurface" android:textSize="14sp" app:cornerRadius="12dp" style="@style/Widget.Material3.Button.OutlinedButton" />
             <View android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1" />
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/end_time" android:textColor="@color/white" android:textSize="14sp" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/btnEndTime" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="00:00" android:textColor="@color/white" android:textSize="14sp" app:cornerRadius="12dp" style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/end_time" android:textColor="?attr/colorOnSurface" android:textSize="14sp" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnEndTime" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="00:00" android:textColor="?attr/colorOnSurface" android:textSize="14sp" app:cornerRadius="12dp" style="@style/Widget.Material3.Button.OutlinedButton" />
         </LinearLayout>
         <LinearLayout android:id="@+id/selectionSummary" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:background="@drawable/bg_studio_card" android:orientation="vertical" android:padding="12dp">
-            <TextView android:id="@+id/tvSelectionDuration" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/teal_200" android:textSize="15sp" android:textStyle="bold" />
-            <TextView android:id="@+id/tvEstimatedSize" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/gray_400" android:visibility="gone" android:textSize="13sp" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/trim_stream_copy" android:textColor="@color/gray_500" android:textSize="12sp" />
+            <TextView android:id="@+id/tvSelectionDuration" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="?attr/colorSecondary" android:textSize="15sp" android:textStyle="bold" />
+            <TextView android:id="@+id/tvEstimatedSize" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="?attr/colorOnSurface" android:visibility="gone" android:textSize="13sp" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/trim_stream_copy" android:textColor="?attr/colorOnSurfaceVariant" android:textSize="12sp" />
         </LinearLayout>
         <com.google.android.material.button.MaterialButton android:id="@+id/btnExecute" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:text="@string/trim_lossless_action" app:cornerRadius="16dp" />
         <ProgressBar android:id="@+id/progressBar" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:layout_marginTop="16dp" android:visibility="gone" />
-        <TextView android:id="@+id/tvStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:padding="8dp" android:background="@color/gray_700" android:textColor="#AAAAAA" android:textSize="11sp" android:ellipsize="middle" android:singleLine="true" android:visibility="gone" />
+        <TextView android:id="@+id/tvStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:padding="8dp" android:background="?attr/colorSurfaceContainer" android:textColor="?attr/colorOnSurfaceVariant" android:textSize="11sp" android:ellipsize="middle" android:singleLine="true" android:visibility="gone" />
     </LinearLayout>
 </ScrollView>

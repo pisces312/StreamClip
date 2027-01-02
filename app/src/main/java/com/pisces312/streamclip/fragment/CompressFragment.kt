@@ -1,5 +1,6 @@
 package com.pisces312.streamclip.fragment
 
+import com.pisces312.streamclip.BuildConfig
 import com.pisces312.streamclip.R
 import android.app.Activity
 import android.content.Intent
@@ -59,6 +60,12 @@ class CompressFragment : Fragment() {
     private var inputVideoUri: Uri? = null
     private var lastOutputPath: String? = null
     private var isHardwareTab = true
+    private var useNativeEngine = false
+
+    private companion object {
+        const val NATIVE_FRAGMENT_TAG = "native_compress_engine"
+        const val STATE_NATIVE_ENGINE = "compress.native_engine"
+    }
 
     private val batchVideoUris = mutableListOf<Uri>()
     private var batchVideoAdapter: com.pisces312.streamclip.adapter.BatchVideoListAdapter? = null
@@ -157,6 +164,7 @@ class CompressFragment : Fragment() {
         setupHelpButtons()
         setupBatchRecyclerView()
         updateStudioSourceCard()
+        setupCompressEngineSelector(savedInstanceState)
 
         // 处理外部传入的视频 URI（通过"用视频压缩打开"）
         val externalUri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -173,10 +181,56 @@ class CompressFragment : Fragment() {
         }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_NATIVE_ENGINE, useNativeEngine)
+    }
+
+    private fun setupCompressEngineSelector(savedInstanceState: Bundle?) {
+        if (!BuildConfig.DEBUG) {
+            // Do not instantiate the experimental MediaCodec-only implementation in release builds.
+            binding.compressEngineSelector.visibility = View.GONE
+            renderCompressEngine(false)
+            return
+        }
+
+        binding.compressEngineSelector.visibility = View.VISIBLE
+        val useNative = savedInstanceState?.getBoolean(STATE_NATIVE_ENGINE) ?: useNativeEngine
+        // Restore the mode explicitly; the selector itself does not save hierarchy state.
+        binding.compressEngineSelector.check(
+            if (useNative) R.id.btnCompressNative else R.id.btnCompressFfmpeg
+        )
+        binding.compressEngineSelector.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (isChecked) renderCompressEngine(checkedId == R.id.btnCompressNative)
+        }
+        renderCompressEngine(useNative)
+    }
+
+    /** Keep each implementation's existing form and selected source alive while switching engines. */
+    private fun renderCompressEngine(native: Boolean) {
+        val active = _binding ?: return
+        val selectedNative = native && BuildConfig.DEBUG
+        useNativeEngine = selectedNative
+
+        if (selectedNative && childFragmentManager.findFragmentByTag(NATIVE_FRAGMENT_TAG) == null) {
+            // Install once on first selection; switching visibility does not destroy the view/job.
+            childFragmentManager.beginTransaction()
+                .setReorderingAllowed(true)
+                .add(R.id.nativeCompressContainer, NativeCompressFragment(), NATIVE_FRAGMENT_TAG)
+                .commitNow()
+        }
+
+        active.ffmpegCompressPanel.visibility = if (selectedNative) View.GONE else View.VISIBLE
+        active.nativeCompressContainer.visibility = if (selectedNative) View.VISIBLE else View.GONE
+    }
+
     /**
      * 处理外部传入的视频（从"用视频压缩打开"Intent）
      */
     fun handleExternalVideo(uri: Uri) {
+        // The existing ACTION_VIEW entry remains FFmpeg-based in both editions.
+        if (BuildConfig.DEBUG) binding.compressEngineSelector.check(R.id.btnCompressFfmpeg)
+        renderCompressEngine(false)
         // 清除批量选择状态，确保单文件模式
         batchVideoUris.clear()
         pathResultCache = null
@@ -840,6 +894,7 @@ class CompressFragment : Fragment() {
                     val outFileName = outPath.substring(outPath.lastIndexOf('/') + 1)
                     lastOutputPath = outPath
                     FileUtils.scanFile(requireContext(), java.io.File(outPath))
+                    com.pisces312.streamclip.util.ProcessingHistoryStore.recordFile(requireContext(), java.io.File(outPath), "compress")
                     val shootingDate = sourceInfo?.creationTime.orEmpty()
                     if (shootingDate.isNotEmpty()) {
                         FileUtils.applyShootingDate(outPath, shootingDate)

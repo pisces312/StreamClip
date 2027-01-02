@@ -1,395 +1,107 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/gray_800"
-    android:fillViewport="true" >
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp" >
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/studio_tools_preferences"
-            android:textColor="@color/dark_primary"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="8dp" />
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="12dp"
-            android:background="@drawable/bg_studio_card"
-            android:layout_marginBottom="20dp" >
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:paddingVertical="8dp"
-                android:minHeight="48dp" >
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical" >
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/use_source_dir"
-                        android:textSize="16sp"
-                        android:textColor="@color/white" />
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/use_source_dir_desc"
-                        android:textSize="12sp"
-                        android:textColor="@color/gray_500" />
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:background="?attr/colorSurface" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/studio_appearance_title" android:textColor="?attr/colorPrimary" android:textSize="14sp" android:textStyle="bold" android:layout_marginBottom="8dp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp" android:background="@drawable/bg_studio_card" android:layout_marginBottom="20dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:minHeight="48dp">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/studio_appearance_dynamic" android:textColor="?attr/colorOnSurface" android:textSize="16sp" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/studio_appearance_dynamic_desc" android:textColor="?attr/colorOnSurfaceVariant" android:textSize="12sp" android:id="@+id/tvDynamicDescription" />
                 </LinearLayout>
-                <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/switchUseSourceDir"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
+                <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchDynamicColor" android:saveEnabled="false" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="@string/studio_appearance_dynamic" />
             </LinearLayout>
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@color/studio_border"
-                android:layout_marginVertical="3dp" />
-            <LinearLayout
-                android:id="@+id/layoutCustomDir"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingVertical="8dp"
-                android:minHeight="48dp" >
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/custom_output_dir"
-                    android:textSize="16sp"
-                    android:textColor="@color/white" />
-                <TextView
-                    android:id="@+id/tvCurrentPath"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/current_path"
-                    android:textSize="12sp"
-                    android:textColor="@color/gray_500"
-                    android:layout_marginTop="4dp" />
-                <Button
-                    android:id="@+id/btnSelectDir"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/select_dir"
-                    android:layout_marginTop="8dp" />
-            </LinearLayout>
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@color/studio_border"
-                android:layout_marginVertical="3dp" />
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:paddingVertical="8dp"
-                android:minHeight="48dp" >
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical" >
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/add_timestamp"
-                        android:textSize="16sp"
-                        android:textColor="@color/white" />
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/add_timestamp_desc"
-                        android:textSize="12sp"
-                        android:textColor="@color/gray_500" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/studio_appearance_accent" android:textColor="?attr/colorOnSurfaceVariant" android:textSize="13sp" android:layout_marginTop="16dp" />
+            <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:scrollbars="none" android:fillViewport="true">
+                <com.google.android.material.button.MaterialButtonToggleGroup android:id="@+id/accentGroup" android:saveEnabled="false" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="horizontal" app:singleSelection="true" app:selectionRequired="true">
+                    <com.google.android.material.button.MaterialButton android:id="@+id/accentIndigo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/studio_appearance_indigo" android:textSize="13sp" android:paddingHorizontal="8dp" android:minWidth="0dp" style="@style/Widget.Material3.Button.OutlinedButton" app:icon="@drawable/studio_appearance_swatch" app:iconTint="#8B9DFF" app:iconSize="16dp" app:iconPadding="5dp" app:iconGravity="textStart" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/accentTeal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/studio_appearance_teal" android:textSize="13sp" android:paddingHorizontal="8dp" android:minWidth="0dp" style="@style/Widget.Material3.Button.OutlinedButton" app:icon="@drawable/studio_appearance_swatch" app:iconTint="#5EEAD4" app:iconSize="16dp" app:iconPadding="5dp" app:iconGravity="textStart" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/accentBlue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/studio_appearance_blue" android:textSize="13sp" android:paddingHorizontal="8dp" android:minWidth="0dp" style="@style/Widget.Material3.Button.OutlinedButton" app:icon="@drawable/studio_appearance_swatch" app:iconTint="#73BFFF" app:iconSize="16dp" app:iconPadding="5dp" app:iconGravity="textStart" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/accentAmber" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/studio_appearance_amber" android:textSize="13sp" android:paddingHorizontal="8dp" android:minWidth="0dp" style="@style/Widget.Material3.Button.OutlinedButton" app:icon="@drawable/studio_appearance_swatch" app:iconTint="#F8BC59" app:iconSize="16dp" app:iconPadding="5dp" app:iconGravity="textStart" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/accentRose" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/studio_appearance_rose" android:textSize="13sp" android:paddingHorizontal="8dp" android:minWidth="0dp" style="@style/Widget.Material3.Button.OutlinedButton" app:icon="@drawable/studio_appearance_swatch" app:iconTint="#FF9DBB" app:iconSize="16dp" app:iconPadding="5dp" app:iconGravity="textStart" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
+            </HorizontalScrollView>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/studio_appearance_mode" android:textColor="?attr/colorOnSurfaceVariant" android:textSize="13sp" android:layout_marginTop="16dp" />
+            <com.google.android.material.button.MaterialButtonToggleGroup android:id="@+id/modeGroup" android:saveEnabled="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="horizontal" app:singleSelection="true" app:selectionRequired="true">
+                <com.google.android.material.button.MaterialButton android:id="@+id/modeDark" android:layout_width="0dp" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/studio_appearance_dark" android:textSize="13sp" android:paddingHorizontal="8dp" android:minWidth="0dp" android:layout_weight="1" style="@style/Widget.Material3.Button.OutlinedButton" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/modeSoft" android:layout_width="0dp" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/studio_appearance_soft" android:textSize="13sp" android:paddingHorizontal="8dp" android:minWidth="0dp" android:layout_weight="1" style="@style/Widget.Material3.Button.OutlinedButton" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/modeLight" android:layout_width="0dp" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/studio_appearance_light" android:textSize="13sp" android:paddingHorizontal="8dp" android:minWidth="0dp" android:layout_weight="1" style="@style/Widget.Material3.Button.OutlinedButton" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/studio_appearance_style" android:textColor="?attr/colorOnSurfaceVariant" android:textSize="13sp" android:layout_marginTop="16dp" />
+            <com.google.android.material.button.MaterialButtonToggleGroup android:id="@+id/styleGroup" android:saveEnabled="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="horizontal" app:singleSelection="true" app:selectionRequired="true">
+                <com.google.android.material.button.MaterialButton android:id="@+id/styleStudio" android:layout_width="0dp" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/studio_appearance_studio" android:textSize="13sp" android:paddingHorizontal="8dp" android:minWidth="0dp" android:layout_weight="1" style="@style/Widget.Material3.Button.OutlinedButton" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/styleClassic" android:layout_width="0dp" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/studio_appearance_classic" android:textSize="13sp" android:paddingHorizontal="8dp" android:minWidth="0dp" android:layout_weight="1" style="@style/Widget.Material3.Button.OutlinedButton" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/studio_appearance_classic_desc" android:textColor="?attr/colorOnSurfaceVariant" android:textSize="12sp" android:layout_marginTop="6dp" />
+        </LinearLayout>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/studio_tools_preferences" android:textColor="?attr/colorPrimary" android:textSize="14sp" android:textStyle="bold" android:layout_marginBottom="8dp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp" android:background="@drawable/bg_studio_card" android:layout_marginBottom="20dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="8dp" android:minHeight="48dp">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/use_source_dir" android:textSize="16sp" android:textColor="?attr/colorOnSurface" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/use_source_dir_desc" android:textSize="12sp" android:textColor="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
-                <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/switchAddTimestamp"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
+                <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchUseSourceDir" android:layout_width="wrap_content" android:layout_height="wrap_content" />
             </LinearLayout>
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@color/studio_border"
-                android:layout_marginVertical="3dp" />
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:paddingVertical="8dp"
-                android:minHeight="48dp" >
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical" >
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/keep_screen_on"
-                        android:textSize="16sp"
-                        android:textColor="@color/white" />
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/keep_screen_on_desc"
-                        android:textSize="12sp"
-                        android:textColor="@color/gray_500" />
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="?attr/colorOutline" android:layout_marginVertical="3dp" />
+            <LinearLayout android:id="@+id/layoutCustomDir" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingVertical="8dp" android:minHeight="48dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/custom_output_dir" android:textSize="16sp" android:textColor="?attr/colorOnSurface" />
+                <TextView android:id="@+id/tvCurrentPath" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/current_path" android:textSize="12sp" android:textColor="?attr/colorOnSurfaceVariant" android:layout_marginTop="4dp" />
+                <Button android:id="@+id/btnSelectDir" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/select_dir" android:layout_marginTop="8dp" />
+            </LinearLayout>
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="?attr/colorOutline" android:layout_marginVertical="3dp" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="8dp" android:minHeight="48dp">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/add_timestamp" android:textSize="16sp" android:textColor="?attr/colorOnSurface" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/add_timestamp_desc" android:textSize="12sp" android:textColor="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
-                <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/switchKeepScreenOn"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
+                <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchAddTimestamp" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            </LinearLayout>
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="?attr/colorOutline" android:layout_marginVertical="3dp" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="8dp" android:minHeight="48dp">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/keep_screen_on" android:textSize="16sp" android:textColor="?attr/colorOnSurface" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/keep_screen_on_desc" android:textSize="12sp" android:textColor="?attr/colorOnSurfaceVariant" />
+                </LinearLayout>
+                <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchKeepScreenOn" android:layout_width="wrap_content" android:layout_height="wrap_content" />
             </LinearLayout>
         </LinearLayout>
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/studio_tools_utilities"
-            android:textColor="@color/dark_primary"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="8dp" />
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="12dp"
-            android:background="@drawable/bg_studio_card"
-            android:layout_marginBottom="20dp" >
-            <LinearLayout
-                android:id="@+id/layoutTabOrder"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:paddingVertical="12dp"
-                android:background="?attr/selectableItemBackground"
-                android:clickable="true"
-                android:focusable="true"
-                android:minHeight="48dp" >
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/title_tab_order"
-                    android:textSize="16sp"
-                    android:textColor="@color/white" />
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="›"
-                    android:textSize="20sp"
-                    android:textColor="@color/gray_500" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/studio_tools_utilities" android:textColor="?attr/colorPrimary" android:textSize="14sp" android:textStyle="bold" android:layout_marginBottom="8dp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp" android:background="@drawable/bg_studio_card" android:layout_marginBottom="20dp">
+            <LinearLayout android:id="@+id/layoutTabOrder" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="12dp" android:background="?attr/selectableItemBackground" android:clickable="true" android:focusable="true" android:minHeight="48dp">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/title_tab_order" android:textSize="16sp" android:textColor="?attr/colorOnSurface" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="›" android:textSize="20sp" android:textColor="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@color/studio_border"
-                android:layout_marginVertical="3dp" />
-            <LinearLayout
-                android:id="@+id/layoutClearCache"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:paddingVertical="12dp"
-                android:background="?attr/selectableItemBackground"
-                android:clickable="true"
-                android:focusable="true"
-                android:minHeight="48dp" >
-                <TextView
-                    android:id="@+id/tvClearCache"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/clear_cache"
-                    android:textSize="16sp"
-                    android:textColor="@color/white" />
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="›"
-                    android:textSize="20sp"
-                    android:textColor="@color/gray_500" />
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="?attr/colorOutline" android:layout_marginVertical="3dp" />
+            <LinearLayout android:id="@+id/layoutClearCache" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="12dp" android:background="?attr/selectableItemBackground" android:clickable="true" android:focusable="true" android:minHeight="48dp">
+                <TextView android:id="@+id/tvClearCache" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/clear_cache" android:textSize="16sp" android:textColor="?attr/colorOnSurface" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="›" android:textSize="20sp" android:textColor="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@color/studio_border"
-                android:layout_marginVertical="3dp" />
-            <LinearLayout
-                android:id="@+id/layoutLanguage"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:paddingVertical="12dp"
-                android:background="?attr/selectableItemBackground"
-                android:clickable="true"
-                android:focusable="true"
-                android:minHeight="48dp" >
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/language"
-                    android:textSize="16sp"
-                    android:textColor="@color/white" />
-                <TextView
-                    android:id="@+id/tvLanguageValue"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textSize="14sp"
-                    android:textColor="@color/gray_500" />
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="?attr/colorOutline" android:layout_marginVertical="3dp" />
+            <LinearLayout android:id="@+id/layoutLanguage" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="12dp" android:background="?attr/selectableItemBackground" android:clickable="true" android:focusable="true" android:minHeight="48dp">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/language" android:textSize="16sp" android:textColor="?attr/colorOnSurface" />
+                <TextView android:id="@+id/tvLanguageValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="14sp" android:textColor="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
         </LinearLayout>
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/studio_tools_support"
-            android:textColor="@color/dark_primary"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="8dp" />
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="12dp"
-            android:background="@drawable/bg_studio_card"
-            android:layout_marginBottom="20dp" >
-            <LinearLayout
-                android:id="@+id/layoutDonate"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:paddingVertical="12dp"
-                android:background="?attr/selectableItemBackground"
-                android:clickable="true"
-                android:focusable="true"
-                android:minHeight="48dp" >
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/title_donate"
-                    android:textSize="16sp"
-                    android:textColor="@color/white" />
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="›"
-                    android:textSize="20sp"
-                    android:textColor="@color/gray_500" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/studio_tools_support" android:textColor="?attr/colorPrimary" android:textSize="14sp" android:textStyle="bold" android:layout_marginBottom="8dp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp" android:background="@drawable/bg_studio_card" android:layout_marginBottom="20dp">
+            <LinearLayout android:id="@+id/layoutDonate" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="12dp" android:background="?attr/selectableItemBackground" android:clickable="true" android:focusable="true" android:minHeight="48dp">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/title_donate" android:textSize="16sp" android:textColor="?attr/colorOnSurface" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="›" android:textSize="20sp" android:textColor="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@color/studio_border"
-                android:layout_marginVertical="3dp" />
-            <LinearLayout
-                android:id="@+id/layoutLogs"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:paddingVertical="12dp"
-                android:background="?attr/selectableItemBackground"
-                android:clickable="true"
-                android:focusable="true"
-                android:minHeight="48dp" >
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/title_logs"
-                    android:textSize="16sp"
-                    android:textColor="@color/white" />
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="›"
-                    android:textSize="20sp"
-                    android:textColor="@color/gray_500" />
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="?attr/colorOutline" android:layout_marginVertical="3dp" />
+            <LinearLayout android:id="@+id/layoutLogs" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="12dp" android:background="?attr/selectableItemBackground" android:clickable="true" android:focusable="true" android:minHeight="48dp">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/title_logs" android:textSize="16sp" android:textColor="?attr/colorOnSurface" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="›" android:textSize="20sp" android:textColor="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@color/studio_border"
-                android:layout_marginVertical="3dp" />
-            <LinearLayout
-                android:id="@+id/layoutHelp"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:paddingVertical="12dp"
-                android:background="?attr/selectableItemBackground"
-                android:clickable="true"
-                android:focusable="true"
-                android:minHeight="48dp" >
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/title_help"
-                    android:textSize="16sp"
-                    android:textColor="@color/white" />
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="›"
-                    android:textSize="20sp"
-                    android:textColor="@color/gray_500" />
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="?attr/colorOutline" android:layout_marginVertical="3dp" />
+            <LinearLayout android:id="@+id/layoutHelp" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="12dp" android:background="?attr/selectableItemBackground" android:clickable="true" android:focusable="true" android:minHeight="48dp">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/title_help" android:textSize="16sp" android:textColor="?attr/colorOnSurface" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="›" android:textSize="20sp" android:textColor="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@color/studio_border"
-                android:layout_marginVertical="3dp" />
-            <LinearLayout
-                android:id="@+id/layoutAbout"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:paddingVertical="12dp"
-                android:background="?attr/selectableItemBackground"
-                android:clickable="true"
-                android:focusable="true"
-                android:minHeight="48dp" >
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/title_about"
-                    android:textSize="16sp"
-                    android:textColor="@color/white" />
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="›"
-                    android:textSize="20sp"
-                    android:textColor="@color/gray_500" />
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="?attr/colorOutline" android:layout_marginVertical="3dp" />
+            <LinearLayout android:id="@+id/layoutAbout" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="12dp" android:background="?attr/selectableItemBackground" android:clickable="true" android:focusable="true" android:minHeight="48dp">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/title_about" android:textSize="16sp" android:textColor="?attr/colorOnSurface" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="›" android:textSize="20sp" android:textColor="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

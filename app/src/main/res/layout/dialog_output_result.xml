@@ -14,7 +14,7 @@
         android:id="@+id/tvResultTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="@color/white"
+        android:textColor="?attr/colorOnSurface"
         android:textSize="17sp"
         android:textStyle="bold"
         tools:text="✅ 截取成功" />
@@ -26,7 +26,7 @@
         android:layout_marginTop="14dp"
         android:ellipsize="middle"
         android:singleLine="true"
-        android:textColor="@color/white"
+        android:textColor="?attr/colorOnSurface"
         android:textSize="14sp"
         tools:text="VID_001_trimmed_20261031_2218.mp4" />
 
@@ -35,7 +35,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:textColor="#AAAAAA"
+        android:textColor="?attr/colorOnSurfaceVariant"
         android:textIsSelectable="true"
         android:textSize="11sp"
         tools:text="/storage/emulated/0/DCIM/Camera/VID_001_trimmed_20261031_2218.mp4" />
@@ -68,7 +68,7 @@
             android:insetBottom="0dp"
             android:minHeight="40dp"
             android:text="@string/open_location"
-            android:textColor="@color/teal_200"
+            android:textColor="?attr/colorSecondary"
             android:textSize="12sp" />
     </LinearLayout>
 
@@ -88,7 +88,7 @@
             android:insetBottom="0dp"
             android:minHeight="36dp"
             android:text="@string/copy_path"
-            android:textColor="@color/teal_200"
+            android:textColor="?attr/colorSecondary"
             android:textSize="12sp" />
 
         <com.google.android.material.button.MaterialButton
@@ -101,7 +101,7 @@
             android:insetBottom="0dp"
             android:minHeight="36dp"
             android:text="@string/share_video"
-            android:textColor="@color/teal_200"
+            android:textColor="?attr/colorSecondary"
             android:textSize="12sp" />
     </LinearLayout>
 

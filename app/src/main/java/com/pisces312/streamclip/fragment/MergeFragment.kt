@@ -32,6 +32,12 @@ class MergeFragment : Fragment() {
     private val binding get() = _binding!!
     private val videoUris = mutableListOf<Uri>()
     private lateinit var adapter: VideoListAdapter
+    companion object { const val ARG_HISTORY_URIS = "history_uris" }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putStringArrayList(ARG_HISTORY_URIS, ArrayList(videoUris.map { it.toString() }))
+    }
 
     private val pickVideos = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
@@ -68,6 +74,11 @@ class MergeFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        val initial = savedInstanceState?.getStringArrayList(ARG_HISTORY_URIS)
+            ?: arguments?.getStringArrayList(ARG_HISTORY_URIS)
+        if (videoUris.isEmpty()) initial?.mapNotNull { raw ->
+            runCatching { Uri.parse(raw) }.getOrNull()?.takeIf { it.scheme == "content" }
+        }?.let { videoUris.addAll(it) }
         adapter = VideoListAdapter(videoUris) { position ->
             videoUris.removeAt(position)
             adapter.notifyDataSetChanged()
@@ -96,6 +107,7 @@ class MergeFragment : Fragment() {
             executeMerge()
         }
         updateUi()
+        if (videoUris.isNotEmpty()) updateInputStatus()
     }
 
     private fun updateUi() {
@@ -222,6 +234,7 @@ class MergeFragment : Fragment() {
 
                 if (result.success) {
                     FileUtils.scanFile(requireContext(), outputFile)
+                    com.pisces312.streamclip.util.ProcessingHistoryStore.recordFile(requireContext(), outputFile, "merge")
                     updateOutputStatus(outputFile)
                     if (isAdded) {
                         ResultDialogHelper.show(

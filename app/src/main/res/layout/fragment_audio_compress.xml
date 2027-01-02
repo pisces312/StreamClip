@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
-    android:background="@color/gray_800">
+    android:background="?attr/colorSurface">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -17,16 +17,16 @@
         android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/bg_studio_card" android:padding="14dp">
         <ImageView android:layout_width="44dp" android:layout_height="44dp" android:padding="10dp"
             android:background="@drawable/studio_audio_icon_bg" android:src="@drawable/ic_audio"
-            app:tint="@color/studio_on_primary_container" android:importantForAccessibility="no"/>
+            app:tint="?attr/colorOnPrimaryContainer" android:importantForAccessibility="no"/>
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
             android:layout_weight="1" android:orientation="vertical" android:layout_marginHorizontal="10dp">
-            <TextView android:id="@+id/tvOriginalPath" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/studio_audio_no_file" android:textColor="@color/white" android:textSize="14sp" android:ellipsize="middle" android:maxLines="2" android:textStyle="bold"/>
-            <TextView android:id="@+id/tvOriginalInfo" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/studio_audio_select_hint" android:textColor="@color/gray_500" android:textSize="12sp" android:layout_marginTop="4dp"/>
+            <TextView android:id="@+id/tvOriginalPath" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/studio_audio_no_file" android:textColor="?attr/colorOnSurface" android:textSize="14sp" android:ellipsize="middle" android:maxLines="2" android:textStyle="bold"/>
+            <TextView android:id="@+id/tvOriginalInfo" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/studio_audio_select_hint" android:textColor="?attr/colorOnSurfaceVariant" android:textSize="12sp" android:layout_marginTop="4dp"/>
         </LinearLayout>
         <com.google.android.material.button.MaterialButton android:id="@+id/btnSelectVideo"
             style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="wrap_content"
             android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/select_media"
-            android:textAllCaps="false" app:cornerRadius="12dp" app:strokeColor="@color/gray_500"/>
+            android:textAllCaps="false" app:cornerRadius="12dp" app:strokeColor="?attr/colorOnSurfaceVariant"/>
     </LinearLayout>
         <!-- 音频编码 -->
         <LinearLayout
@@ -40,7 +40,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/audio_encoder"
-                android:textColor="@color/white"
+                android:textColor="?attr/colorOnSurface"
                 android:textSize="14sp" />
 
             <android.widget.Spinner
@@ -56,7 +56,7 @@
                 android:layout_height="32dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/ic_info"
-                app:tint="@color/teal_200" />
+                app:tint="?attr/colorSecondary" />
         </LinearLayout>
 
         <!-- 音频选项面板 -->
@@ -78,7 +78,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/audio_bitrate"
-                    android:textColor="@color/white"
+                    android:textColor="?attr/colorOnSurface"
                     android:textSize="14sp" />
 
                 <android.widget.Spinner
@@ -94,7 +94,7 @@
                     android:layout_height="32dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:src="@drawable/ic_info"
-                    app:tint="@color/teal_200" />
+                    app:tint="?attr/colorSecondary" />
             </LinearLayout>
 
             <!-- 音频采样率 -->
@@ -109,7 +109,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/audio_sample_rate"
-                    android:textColor="@color/white"
+                    android:textColor="?attr/colorOnSurface"
                     android:textSize="14sp" />
 
                 <android.widget.Spinner
@@ -125,12 +125,12 @@
                     android:layout_height="32dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:src="@drawable/ic_info"
-                    app:tint="@color/teal_200" />
+                    app:tint="?attr/colorSecondary" />
             </LinearLayout>
         </LinearLayout>
 
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="16dp" android:background="@drawable/bg_studio_card" android:padding="14dp">
-<TextView android:id="@+id/tvEstimate" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/studio_audio_estimate_unknown" android:textColor="@color/teal_200" android:textSize="16sp" android:textStyle="bold"/><TextView android:id="@+id/tvEstimateHelp" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/studio_audio_estimate_help" android:textColor="@color/gray_500" android:textSize="12sp" android:layout_marginTop="4dp"/></LinearLayout>
+<TextView android:id="@+id/tvEstimate" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/studio_audio_estimate_unknown" android:textColor="?attr/colorSecondary" android:textSize="16sp" android:textStyle="bold"/><TextView android:id="@+id/tvEstimateHelp" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/studio_audio_estimate_help" android:textColor="?attr/colorOnSurfaceVariant" android:textSize="12sp" android:layout_marginTop="4dp"/></LinearLayout>
 
         <!-- 执行按钮 -->
         <com.google.android.material.button.MaterialButton
@@ -154,7 +154,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:textColor="@color/teal_200"
+            android:textColor="?attr/colorSecondary"
             android:textSize="12sp"
             android:visibility="gone" />
 
@@ -164,8 +164,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            app:cardBackgroundColor="@color/gray_700"
-            app:cardCornerRadius="16dp" app:strokeColor="@color/studio_border" app:strokeWidth="1dp"
+            app:cardBackgroundColor="?attr/colorSurfaceContainer"
+            app:cardCornerRadius="16dp" app:strokeColor="?attr/colorOutline" app:strokeWidth="1dp"
             app:cardElevation="0dp"
             android:visibility="gone">
 
@@ -179,7 +179,7 @@
                     android:id="@+id/tvOutputPath"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/white"
+                    android:textColor="?attr/colorOnSurface"
                     android:textSize="12sp"
                     android:ellipsize="middle"
                     android:singleLine="true" />
@@ -189,7 +189,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:textColor="@color/teal_200"
+                    android:textColor="?attr/colorSecondary"
                     android:textSize="12sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

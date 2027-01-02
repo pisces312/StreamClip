@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_appearance_title">Appearance</string>
+    <string name="studio_appearance_dynamic">Dynamic color</string>
+    <string name="studio_appearance_dynamic_desc">Use system colors on supported Android 12+ devices</string>
+    <string name="studio_appearance_dynamic_unavailable">Dynamic color is not available on this device</string>
+    <string name="studio_appearance_accent">Accent theme</string>
+    <string name="studio_appearance_indigo">Indigo</string>
+    <string name="studio_appearance_teal">Teal</string>
+    <string name="studio_appearance_blue">Blue</string>
+    <string name="studio_appearance_amber">Amber</string>
+    <string name="studio_appearance_rose">Rose</string>
+    <string name="studio_appearance_mode">Theme mode</string>
+    <string name="studio_appearance_dark">Dark</string>
+    <string name="studio_appearance_soft">Soft</string>
+    <string name="studio_appearance_light">Light</string>
+    <string name="studio_appearance_style">Visual style</string>
+    <string name="studio_appearance_studio">Studio</string>
+    <string name="studio_appearance_classic">Classic</string>
+    <string name="studio_appearance_classic_desc">Classic uses smaller corners while keeping the new navigation.</string>
+    <string name="studio_appearance_pending">Appearance saved. Apply on next app launch.</string>
+    <string name="studio_appearance_apply_title">Apply appearance?</string>
+    <string name="studio_appearance_apply_message">Applying now will reopen the app screen. Unsaved file selections and editing setup may be lost. You can also apply on the next app launch.</string>
+    <string name="studio_appearance_apply_now">Apply now</string>
+    <string name="studio_appearance_apply_later">Next launch</string>
+</resources>

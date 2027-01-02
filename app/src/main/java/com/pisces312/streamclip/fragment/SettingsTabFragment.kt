@@ -19,6 +19,9 @@ import com.pisces312.streamclip.ui.TabOrderActivity
 import com.pisces312.streamclip.util.LocaleHelper
 import com.pisces312.streamclip.util.LogCollector
 import com.pisces312.streamclip.util.SettingsManager
+import com.pisces312.streamclip.util.AppearanceManager
+import com.pisces312.streamclip.service.FFmpegService
+import com.pisces312.streamclip.service.BatchTaskService
 
 class SettingsTabFragment : Fragment() {
 
@@ -55,6 +58,7 @@ class SettingsTabFragment : Fragment() {
         val mainActivity = activity as? MainActivity
 
         updateUi()
+        setupAppearance()
 
         // 捐赠
         binding.layoutDonate.setOnClickListener {
@@ -110,6 +114,96 @@ class SettingsTabFragment : Fragment() {
 
         // 关于
         binding.layoutAbout.setOnClickListener { mainActivity?.showAboutDialog() }
+    }
+
+    private fun setupAppearance() {
+        val context = requireContext()
+        val modes = mapOf(
+            R.id.modeDark to AppearanceManager.Mode.DARK,
+            R.id.modeSoft to AppearanceManager.Mode.SOFT,
+            R.id.modeLight to AppearanceManager.Mode.LIGHT
+        )
+        val accents = mapOf(
+            R.id.accentIndigo to AppearanceManager.Accent.INDIGO,
+            R.id.accentTeal to AppearanceManager.Accent.TEAL,
+            R.id.accentBlue to AppearanceManager.Accent.BLUE,
+            R.id.accentAmber to AppearanceManager.Accent.AMBER,
+            R.id.accentRose to AppearanceManager.Accent.ROSE
+        )
+        val styles = mapOf(
+            R.id.styleStudio to AppearanceManager.Style.STUDIO,
+            R.id.styleClassic to AppearanceManager.Style.CLASSIC
+        )
+        binding.modeGroup.check(modes.entries.first { it.value == AppearanceManager.mode(context) }.key)
+        binding.accentGroup.check(accents.entries.first { it.value == AppearanceManager.accent(context) }.key)
+        binding.styleGroup.check(styles.entries.first { it.value == AppearanceManager.style(context) }.key)
+        val dynamicAvailable = AppearanceManager.dynamicAvailable()
+        binding.switchDynamicColor.isEnabled = dynamicAvailable
+        binding.switchDynamicColor.isChecked = dynamicAvailable && AppearanceManager.usesDynamic(context)
+        if (!dynamicAvailable) binding.tvDynamicDescription.setText(R.string.studio_appearance_dynamic_unavailable)
+        fun updateAccentEnabled() {
+            val enabled = !binding.switchDynamicColor.isChecked
+            for (i in 0 until binding.accentGroup.childCount) {
+                binding.accentGroup.getChildAt(i).isEnabled = enabled
+            }
+        }
+        updateAccentEnabled()
+        binding.switchDynamicColor.setOnCheckedChangeListener { _, checked ->
+            if (checked != AppearanceManager.usesDynamic(context)) {
+                AppearanceManager.setDynamic(context, checked)
+                updateAccentEnabled()
+                appearanceChanged()
+            }
+        }
+        binding.modeGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (isChecked) modes[checkedId]?.let { mode ->
+                if (mode != AppearanceManager.mode(context)) {
+                    AppearanceManager.setMode(context, mode)
+                    appearanceChanged()
+                }
+            }
+        }
+        binding.accentGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (isChecked && !binding.switchDynamicColor.isChecked) accents[checkedId]?.let { accent ->
+                if (accent != AppearanceManager.accent(context)) {
+                    AppearanceManager.setAccent(context, accent)
+                    appearanceChanged()
+                }
+            }
+        }
+        binding.styleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (isChecked) styles[checkedId]?.let { style ->
+                if (style != AppearanceManager.style(context)) {
+                    AppearanceManager.setStyle(context, style)
+                    appearanceChanged()
+                }
+            }
+        }
+    }
+
+    private fun appearanceChanged() {
+        // A recreation tears down active fragment coroutines. Defer till next app open
+        // if the tracked FFmpeg worker or the batch queue is running.
+        fun processing(): Boolean = FFmpegService.hasActiveSessions() || BatchTaskService.isRunning ||
+            parentFragmentManager.fragments.filterIsInstance<CompressFragment>()
+                .any { parent -> parent.childFragmentManager.fragments.filterIsInstance<NativeCompressFragment>()
+                    .any { it.hasActiveWork() } }
+        fun showPending() {
+            Toast.makeText(requireContext(), R.string.studio_appearance_pending, Toast.LENGTH_LONG).show()
+        }
+        if (processing()) {
+            showPending()
+            return
+        }
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.studio_appearance_apply_title)
+            .setMessage(R.string.studio_appearance_apply_message)
+            .setPositiveButton(R.string.studio_appearance_apply_now) { _, _ ->
+                if (processing()) showPending() else requireActivity().recreate()
+            }
+            .setNegativeButton(R.string.studio_appearance_apply_later) { _, _ -> showPending() }
+            .setOnCancelListener { showPending() }
+            .show()
     }
 
     private fun updateUi() {

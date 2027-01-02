@@ -1,0 +1,32 @@
+<resources>
+    <string name="history_title">Processing history</string>
+    <string name="history_all">All</string>
+    <string name="history_video">Video</string>
+    <string name="history_audio">Audio</string>
+    <string name="history_empty">No processing history yet. Successfully exported media will appear here.</string>
+    <string name="history_summary">%1$d records · %2$d videos selected</string>
+    <string name="history_merge_selected">Merge selected videos (selection order)</string>
+    <string name="history_select_video">Select video for merge</string>
+    <string name="history_play">Play</string>
+    <string name="history_actions">Actions</string>
+    <string name="history_missing">File moved, deleted, or inaccessible</string>
+    <string name="history_play_error">Unable to play this media format</string>
+    <string name="history_reuse_trim">Trim video</string>
+    <string name="history_reuse_compress">Compress video</string>
+    <string name="history_reuse_extract">Extract audio</string>
+    <string name="history_reuse_metadata">Edit metadata</string>
+    <string name="history_reuse_audio">Edit audio</string>
+    <string name="history_reuse_merge">Merge history videos</string>
+    <string name="history_remove">Remove history record</string>
+    <string name="history_remove_confirm">Only the history record will be removed. The actual file will not be deleted.</string>
+    <string name="history_operation_trim">Lossless trim</string>
+    <string name="history_operation_merge">Lossless merge</string>
+    <string name="history_operation_compress">Video compression</string>
+    <string name="history_operation_extract">Audio extraction</string>
+    <string name="history_operation_audio_compress">Audio compression</string>
+    <string name="history_operation_audio_edit">Audio editor export</string>
+    <string name="history_operation_metadata">Metadata processing</string>
+    <string name="history_operation_batch">Batch processing</string>
+    <string name="history_operation_custom">Custom command</string>
+    <string name="history_reuse_audio_compress">Compress audio</string>
+</resources>

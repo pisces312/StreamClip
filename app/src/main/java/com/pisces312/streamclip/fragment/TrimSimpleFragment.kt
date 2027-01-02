@@ -391,6 +391,7 @@ class TrimSimpleFragment : Fragment() {
 
                 if (result.success) {
                     FileUtils.scanFile(requireContext(), outputFile)
+                    com.pisces312.streamclip.util.ProcessingHistoryStore.recordFile(requireContext(), outputFile, "trim")
                     sourceFileTimes?.let { (creation, modified) ->
                         FileUtils.applyFileTimes(outputFile.absolutePath, creation, modified)
                     }
@@ -433,6 +434,11 @@ class TrimSimpleFragment : Fragment() {
         val mins = sec / 60
         val secs = sec % 60
         return String.format("%02d:%02d", mins, secs)
+    }
+
+    override fun onPause() {
+        player?.pause()
+        super.onPause()
     }
 
     override fun onDestroyView() {

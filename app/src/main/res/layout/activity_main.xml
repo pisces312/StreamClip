@@ -2,15 +2,16 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:background="@color/gray_800"
+    android:orientation="vertical" android:background="?attr/colorSurface"
+    android:focusableInTouchMode="true" android:descendantFocusability="beforeDescendants"
     android:fitsSystemWindows="true">
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="56dp"
         android:paddingHorizontal="12dp" android:gravity="center_vertical" android:orientation="horizontal"
-        android:background="@color/gray_700">
+        android:background="?attr/colorSurfaceContainer">
         <ImageView android:id="@+id/studioLogo" android:layout_width="36dp" android:layout_height="36dp"
             android:padding="8dp" android:background="@drawable/bg_studio_logo"
-            android:src="@drawable/ic_movie_edit" app:tint="@color/studio_on_primary_container"
+            android:src="@drawable/ic_movie_edit" app:tint="?attr/colorOnPrimaryContainer"
             android:importantForAccessibility="no"/>
         <ImageButton android:id="@+id/studioBack" android:layout_width="48dp" android:layout_height="48dp"
             android:visibility="gone" android:background="?attr/selectableItemBackgroundBorderless"
@@ -20,6 +21,10 @@
             android:layout_marginStart="10dp" android:text="@string/studio_title"
             android:textColor="?attr/colorOnSurface" android:textSize="21sp" android:textStyle="bold"
             android:maxLines="1" android:ellipsize="end"/>
+        <ImageButton android:id="@+id/btnHistory" android:layout_width="48dp"
+            android:layout_height="48dp" android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_studio_history" android:contentDescription="@string/studio_history"
+            app:tint="?attr/colorOnSurfaceVariant"/>
         <FrameLayout android:id="@+id/studioQueueContainer" android:layout_width="48dp"
             android:layout_height="48dp">
             <ImageButton android:id="@+id/btnTaskQueue" android:layout_width="match_parent"
@@ -31,7 +36,7 @@
                 android:layout_height="18dp" android:minWidth="18dp" android:paddingHorizontal="4dp"
                 android:layout_gravity="top|end" android:layout_marginTop="2dp" android:layout_marginEnd="2dp"
                 android:gravity="center" android:background="@drawable/bg_studio_badge"
-                android:textColor="@color/dark_on_primary" android:textSize="10sp" android:textStyle="bold"
+                android:textColor="?attr/colorOnPrimary" android:textSize="10sp" android:textStyle="bold"
                 android:visibility="gone" android:importantForAccessibility="no"/>
         </FrameLayout>
         <ImageButton android:id="@+id/btnSettings" android:layout_width="48dp"
@@ -46,7 +51,7 @@
         android:layout_marginBottom="8dp" android:background="@drawable/bg_studio_card"
         app:tabMode="fixed" app:tabGravity="fill"
         app:tabBackground="@drawable/bg_studio_tab" app:tabIndicatorColor="@android:color/transparent" app:tabIndicatorHeight="0dp"
-        app:tabTextColor="@color/gray_500" app:tabSelectedTextColor="@color/studio_on_primary_container"
+        app:tabTextColor="?attr/colorOnSurfaceVariant" app:tabSelectedTextColor="?attr/colorOnPrimaryContainer"
         app:tabTextAppearance="@style/StudioTabText" app:tabSelectedTextAppearance="@style/StudioTabText"
         app:tabPaddingStart="8dp" app:tabPaddingEnd="8dp"/>
 
@@ -58,9 +63,9 @@
         android:visibility="gone">
         <TextView android:id="@+id/tvTabIndicator" android:layout_width="0dp"
             android:layout_height="wrap_content" android:layout_weight="1"
-            android:textColor="@color/gray_500" android:textSize="11sp"/>
+            android:textColor="?attr/colorOnSurfaceVariant" android:textSize="11sp"/>
         <TextView android:id="@+id/tvVersion" android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:textColor="@color/gray_500" android:textSize="11sp"/>
+            android:layout_height="wrap_content" android:textColor="?attr/colorOnSurfaceVariant" android:textSize="11sp"/>
     </LinearLayout>
 
     <com.google.android.material.bottomnavigation.BottomNavigationView

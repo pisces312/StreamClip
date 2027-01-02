@@ -30,7 +30,7 @@ $env:ANDROID_HOME = "D:\dev\android_sdk"
 
 | 范围 | 入口与约束 |
 | --- | --- |
-| 标签导航 | 新增标签时同步更新 `TabOrderManager.DEFAULT_ORDER` / `TAB_ICONS`、`MainPagerAdapter`、`MainActivity` 和 `TabOrderActivity`。`native_compress` 仅在 debug 默认列表，`trim2` 保留映射。 |
+| 标签顺序 | 同步维护 TabOrderManager.DEFAULT_ORDER / TAB_ICONS、MainPagerAdapter、MainActivity 和 TabOrderActivity。Native 已合并为 debug 压缩页内模式（旧 native_compress 排序自动迁移）；保留 trim2 历史映射。 |
 | 外部视频 | `CompressActivity`、`TrimActivity`、`ExtractActivity`、`MetadataActivity` 接收 `video/*` 的 `ACTION_VIEW`，通过 `external_video_uri` 将 URI 交给对应 Fragment。 |
 | 文件选择 | SAF URI 经 `FileUtils.getPathResultFromUri()` 尝试直读，无法取得可读路径时复制到缓存。通过 `PathResult.isDirectRead` 区分两条路径。 |
 | FFmpeg / FFprobe | 异步命令用 `FFmpegService.executeCommand()`。需要阻塞等待 `FFmpegSession` 的现有调用方在后台线程走 `executeTrackedSync()`，确保会话参与取消跟踪。探测字段在 `MediaProbeParser` 解析。 |

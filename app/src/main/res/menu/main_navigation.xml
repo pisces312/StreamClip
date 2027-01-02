@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@+id/nav_video" android:icon="@drawable/ic_studio_video_library" android:title="@string/nav_video"/>
-    <item android:id="@+id/nav_audio" android:icon="@drawable/ic_audio_wave" android:title="@string/nav_audio"/>
+    <item android:id="@+id/nav_audio" android:icon="@drawable/ic_studio_audio" android:title="@string/nav_audio"/>
     <item android:id="@+id/nav_tools" android:icon="@drawable/ic_studio_tools" android:title="@string/nav_tools"/>
 </menu>

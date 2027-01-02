@@ -19,4 +19,6 @@
     <string name="studio_video_merge">Merge lossless</string>
     <string name="studio_video_loading_info">Analyzing file</string>
     <string name="studio_video_info_unavailable">Media details unavailable</string>
+    <string name="studio_video_engine_ffmpeg">FFmpeg</string>
+    <string name="studio_video_engine_native">Native (experimental)</string>
 </resources>

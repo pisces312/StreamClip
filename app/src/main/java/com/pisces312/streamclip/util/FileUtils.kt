@@ -35,6 +35,24 @@ object FileUtils {
 
         // 2. content:// scheme
         if (ContentResolver.SCHEME_CONTENT == uri.scheme) {
+            // Own FileProvider URIs from processing history: direct read only when a canonical
+            // path is inside a configured root and maps back to the identical provider URI.
+            if (uri.authority == "${context.packageName}.fileprovider") {
+                val ownPath = runCatching {
+                    val parts = uri.pathSegments
+                    val base = when (parts.firstOrNull()) {
+                        "external_files" -> Environment.getExternalStorageDirectory()
+                        "cache_files" -> context.cacheDir
+                        "internal_files" -> context.filesDir
+                        else -> null
+                    }?.canonicalFile ?: return@runCatching null
+                    val file = File(base, parts.drop(1).joinToString("/")).canonicalFile
+                    if (file.path.startsWith(base.path + File.separator) && file.isFile && file.canRead() &&
+                        androidx.core.content.FileProvider.getUriForFile(context, uri.authority!!, file) == uri
+                    ) file.path else null
+                }.getOrNull()
+                if (ownPath != null) return PathResult(ownPath, true)
+            }
             // 2a. 解析 ExternalStorage Document URI
             if (isExternalStorageDocument(uri)) {
                 val docId = DocumentsContract.getDocumentId(uri)

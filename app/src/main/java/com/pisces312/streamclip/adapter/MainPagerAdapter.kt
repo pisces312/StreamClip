@@ -8,7 +8,6 @@ import com.pisces312.streamclip.fragment.Trim2Fragment
 import com.pisces312.streamclip.fragment.MergeFragment
 import com.pisces312.streamclip.fragment.ExtractFragment
 import com.pisces312.streamclip.fragment.CompressFragment
-import com.pisces312.streamclip.fragment.NativeCompressFragment
 import com.pisces312.streamclip.fragment.AudioCompressFragment
 import com.pisces312.streamclip.fragment.CustomCommandFragment
 import com.pisces312.streamclip.fragment.AudioEditorFragment
@@ -17,8 +16,20 @@ import com.pisces312.streamclip.fragment.SettingsTabFragment
 
 class MainPagerAdapter(
     activity: FragmentActivity,
-    private val tabOrder: List<String>
+    initialOrder: List<String>
 ) : FragmentStateAdapter(activity) {
+
+    private var tabOrder = initialOrder.toList()
+
+    // Stable IDs retain existing fragments when the user changes their tab order.
+    override fun getItemId(position: Int): Long = tabOrder[position].hashCode().toLong()
+    override fun containsItem(itemId: Long): Boolean = tabOrder.any { it.hashCode().toLong() == itemId }
+
+    fun updateOrder(order: List<String>) {
+        if (tabOrder == order) return
+        tabOrder = order.toList()
+        notifyDataSetChanged()
+    }
 
     override fun getItemCount(): Int = tabOrder.size
 
@@ -29,7 +40,6 @@ class MainPagerAdapter(
             "merge" -> MergeFragment()
             "extract" -> ExtractFragment()
             "compress" -> CompressFragment()
-            "native_compress" -> NativeCompressFragment()
             "audio_compress" -> AudioCompressFragment()
             "audio_editor" -> AudioEditorFragment()
             "custom" -> CustomCommandFragment()

@@ -19,4 +19,6 @@
     <string name="studio_video_merge">无损合并</string>
     <string name="studio_video_loading_info">正在分析文件</string>
     <string name="studio_video_info_unavailable">无法获取媒体详细信息</string>
+    <string name="studio_video_engine_ffmpeg">FFmpeg</string>
+    <string name="studio_video_engine_native">Native（实验）</string>
 </resources>

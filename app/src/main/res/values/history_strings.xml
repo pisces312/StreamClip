@@ -1,0 +1,32 @@
+<resources>
+    <string name="history_title">处理历史</string>
+    <string name="history_all">全部</string>
+    <string name="history_video">视频</string>
+    <string name="history_audio">音频</string>
+    <string name="history_empty">暂无处理记录。成功导出的音视频将在这里显示。</string>
+    <string name="history_summary">共 %1$d 条记录 · 已选 %2$d 个视频</string>
+    <string name="history_merge_selected">合并所选视频（按选择顺序）</string>
+    <string name="history_select_video">选中视频以合并</string>
+    <string name="history_play">播放</string>
+    <string name="history_actions">操作</string>
+    <string name="history_missing">文件已移动、删除或无法访问</string>
+    <string name="history_play_error">无法播放此媒体格式</string>
+    <string name="history_reuse_trim">继续剪辑</string>
+    <string name="history_reuse_compress">压缩视频</string>
+    <string name="history_reuse_extract">提取音频</string>
+    <string name="history_reuse_metadata">编辑元数据</string>
+    <string name="history_reuse_audio">编辑音频</string>
+    <string name="history_reuse_merge">合并历史视频</string>
+    <string name="history_remove">移除历史记录</string>
+    <string name="history_remove_confirm">只移除历史记录，不会删除磁盘中的文件。</string>
+    <string name="history_operation_trim">无损剪辑</string>
+    <string name="history_operation_merge">无损合并</string>
+    <string name="history_operation_compress">视频压缩</string>
+    <string name="history_operation_extract">音频提取</string>
+    <string name="history_operation_audio_compress">音频压缩</string>
+    <string name="history_operation_audio_edit">音频编辑导出</string>
+    <string name="history_operation_metadata">元数据处理</string>
+    <string name="history_operation_batch">批量处理</string>
+    <string name="history_operation_custom">自定义命令</string>
+    <string name="history_reuse_audio_compress">压缩音频</string>
+</resources>

@@ -1,0 +1,29 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="?attr/colorSurface" android:fitsSystemWindows="true" android:orientation="vertical">
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar" android:layout_width="match_parent" android:layout_height="?attr/actionBarSize"
+        android:background="?attr/colorSurfaceContainer" app:title="@string/history_title"
+        app:titleTextColor="?attr/colorOnSurface" app:navigationIcon="@drawable/ic_back"
+        app:navigationIconTint="?attr/colorOnSurface" />
+    <com.google.android.material.tabs.TabLayout android:id="@+id/filterTabs"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        app:tabMode="fixed" app:tabGravity="fill" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingHorizontal="16dp" android:paddingVertical="8dp" android:orientation="vertical">
+        <TextView android:id="@+id/tvSummary" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="?attr/colorOnSurfaceVariant" android:textSize="13sp" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnMerge"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/history_merge_selected" android:enabled="false" app:cornerRadius="16dp" />
+    </LinearLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <androidx.recyclerview.widget.RecyclerView android:id="@+id/recyclerHistory"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:clipToPadding="false" android:paddingHorizontal="16dp" android:paddingBottom="16dp"/>
+        <TextView android:id="@+id/tvEmpty" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:gravity="center" android:padding="24dp" android:text="@string/history_empty"
+            android:textColor="?attr/colorOnSurfaceVariant" android:textSize="15sp" />
+    </FrameLayout>
+</LinearLayout>

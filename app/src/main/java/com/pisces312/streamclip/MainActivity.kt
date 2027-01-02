@@ -1,5 +1,6 @@
 package com.pisces312.streamclip
 
+import android.app.ActivityOptions
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -27,6 +28,7 @@ import com.google.android.material.color.MaterialColors
 import com.pisces312.streamclip.adapter.MainPagerAdapter
 import com.pisces312.streamclip.databinding.ActivityMainBinding
 import com.pisces312.streamclip.ui.BatchTaskActivity
+import com.pisces312.streamclip.ui.ProcessingHistoryActivity
 import com.pisces312.streamclip.util.TabOrderManager
 import androidx.viewpager2.widget.ViewPager2
 import androidx.core.view.isVisible
@@ -43,11 +45,22 @@ class MainActivity : BaseActivity() {
     private var currentTabOrder: List<String> = emptyList()
     private var pageOrder: List<String> = emptyList()
     private var visibleWorkspace: Workspace? = null
+    private var lastWorkspace = Workspace.VIDEO
+    private lateinit var pagerAdapter: MainPagerAdapter
     private var syncingNavigation = false
     private val lastTabs = mutableMapOf<Workspace, String>()
     private val pageCallback = object : ViewPager2.OnPageChangeCallback() {
         override fun onPageSelected(position: Int) {
-            pageOrder.getOrNull(position)?.let(::renderNavigation)
+            // Refresh navigation only after horizontal swipes settle.
+            if (binding.viewPager.scrollState == ViewPager2.SCROLL_STATE_IDLE) {
+                pageOrder.getOrNull(position)?.let(::renderNavigation)
+            }
+        }
+
+        override fun onPageScrollStateChanged(state: Int) {
+            if (state == ViewPager2.SCROLL_STATE_IDLE) {
+                pageOrder.getOrNull(binding.viewPager.currentItem)?.let(::renderNavigation)
+            }
         }
     }
 
@@ -68,14 +81,24 @@ class MainActivity : BaseActivity() {
         setContentView(binding.root)
 
         checkPermissions()
+        savedInstanceState?.let { state ->
+            Workspace.entries.forEach { group ->
+                state.getString("lastTab_" + group.name)?.let { lastTabs[group] = it }
+            }
+            lastWorkspace = Workspace.entries.firstOrNull { it.name == state.getString("lastWorkspace") } ?: Workspace.VIDEO
+        }
         setupNavigationListeners()
-        setupViewPager()
+        setupViewPager(savedInstanceState?.getString("selectedTab"))
         setupVersionDisplay()
+        binding.btnHistory.setOnClickListener {
+            startActivity(Intent(this, ProcessingHistoryActivity::class.java))
+        }
         binding.btnTaskQueue.setOnClickListener {
-            startActivity(Intent(this, BatchTaskActivity::class.java))
+            val options = ActivityOptions.makeCustomAnimation(this, 0, 0)
+            startActivity(Intent(this, BatchTaskActivity::class.java), options.toBundle())
         }
         binding.studioBack.setOnClickListener {
-            selectWorkspace(workspaceForMenu(binding.bottomNavigation.selectedItemId))
+            selectWorkspace(lastWorkspace)
         }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -94,6 +117,18 @@ class MainActivity : BaseActivity() {
 
         // 检查是否有崩溃日志
         checkCrashLog()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString("selectedTab", pageOrder.getOrNull(binding.viewPager.currentItem))
+        outState.putString("lastWorkspace", lastWorkspace.name)
+        lastTabs.forEach { (group, id) -> outState.putString("lastTab_" + group.name, id) }
+        super.onSaveInstanceState(outState)
+    }
+
+    override fun onRestoreInstanceState(savedInstanceState: Bundle) {
+        super.onRestoreInstanceState(savedInstanceState)
+        savedInstanceState.getString("selectedTab")?.let(::selectTab)
     }
 
     override fun onResume() {
@@ -124,7 +159,7 @@ class MainActivity : BaseActivity() {
         onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 if (visibleWorkspace == Workspace.SETTINGS) {
-                    selectWorkspace(workspaceForMenu(binding.bottomNavigation.selectedItemId))
+                    selectWorkspace(lastWorkspace)
                 } else {
                     isEnabled = false
                     onBackPressedDispatcher.onBackPressed()
@@ -148,16 +183,27 @@ class MainActivity : BaseActivity() {
     private fun selectTab(id: String) {
         val index = pageOrder.indexOf(id)
         if (index < 0) return
-        binding.viewPager.setCurrentItem(index, false)
+        if (binding.viewPager.currentItem != index) {
+            currentFocus?.clearFocus()
+            binding.viewPager.setCurrentItem(index, false)
+        }
         renderNavigation(id)
     }
 
-    private fun setupViewPager() {
-        val previous = pageOrder.getOrNull(binding.viewPager.currentItem)
+    private fun setupViewPager(restoredTab: String? = null) {
+        val previous = restoredTab ?: pageOrder.getOrNull(binding.viewPager.currentItem)
         currentTabOrder = TabOrderManager.getOrder(this)
         pageOrder = MainNavigation.groupedOrder(currentTabOrder)
         visibleWorkspace = null
-        binding.viewPager.adapter = MainPagerAdapter(this, pageOrder)
+        // Keep this small set of tool pages attached for the editing session,
+        // rather than destroying media choices and parameter controls on swipe.
+        binding.viewPager.offscreenPageLimit = (pageOrder.size - 1).coerceAtLeast(1)
+        if (::pagerAdapter.isInitialized) {
+            pagerAdapter.updateOrder(pageOrder)
+        } else {
+            pagerAdapter = MainPagerAdapter(this, pageOrder)
+            binding.viewPager.adapter = pagerAdapter
+        }
         selectTab(previous?.takeIf { it in pageOrder } ?: pageOrder.first())
     }
 
@@ -165,6 +211,7 @@ class MainActivity : BaseActivity() {
         val group = MainNavigation.workspace(id)
         val tabs = MainNavigation.tabs(pageOrder, group)
         lastTabs[group] = id
+        if (group != Workspace.SETTINGS) lastWorkspace = group
         syncingNavigation = true
         try {
             if (visibleWorkspace != group) {
@@ -184,12 +231,13 @@ class MainActivity : BaseActivity() {
                 }
             }
             val selected = tabs.indexOf(id)
-            if (selected >= 0) binding.tabLayout.getTabAt(selected)?.select()
+            if (selected >= 0 && binding.tabLayout.selectedTabPosition != selected) binding.tabLayout.getTabAt(selected)?.select()
             binding.tvTabIndicator.text = "${selected + 1}/${tabs.size}"
             val settings = group == Workspace.SETTINGS
             binding.studioLogo.isVisible = !settings
             binding.studioBack.isVisible = settings
             binding.studioHeaderTitle.text = getString(if (settings) R.string.title_menu else R.string.studio_title)
+            binding.btnHistory.isVisible = !settings
             binding.studioQueueContainer.isVisible = !settings
             binding.btnSettings.isVisible = !settings
             binding.tabLayout.isVisible = !settings
@@ -213,7 +261,6 @@ class MainActivity : BaseActivity() {
     private fun getShortTabText(tabId: String): String = when (tabId) {
         "trim" -> getString(R.string.studio_tab_trim)
         "trim2" -> getString(R.string.studio_tab_trim2)
-        "native_compress" -> getString(R.string.studio_tab_native)
         "merge" -> getString(R.string.studio_tab_merge)
         "compress" -> getString(R.string.studio_tab_compress)
         "extract" -> getString(R.string.studio_tab_extract)
@@ -231,7 +278,6 @@ class MainActivity : BaseActivity() {
         "merge" -> getString(R.string.title_merge)
         "extract" -> getString(R.string.title_extract)
         "compress" -> getString(R.string.title_compress)
-        "native_compress" -> getString(R.string.title_native_compress)
         "audio_compress" -> getString(R.string.title_audio_compress)
         "audio_editor" -> getString(R.string.title_audio_editor)
         "custom" -> getString(R.string.title_custom)

@@ -108,6 +108,12 @@ class BatchTaskActivity : BaseActivity() {
         binding.emptyView.isVisible = filtered.isEmpty()
     }
 
+    override fun finish() {
+        super.finish()
+        @Suppress("DEPRECATION")
+        overridePendingTransition(0, 0)
+    }
+
     override fun onSupportNavigateUp(): Boolean {
         finish()
         return true

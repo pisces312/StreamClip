@@ -24,7 +24,7 @@
         android:layout_weight="1"
         android:layout_marginStart="16dp"
         android:textSize="16sp"
-        android:textColor="@color/white" />
+        android:textColor="?attr/colorOnSurface" />
     <ImageView
         android:id="@+id/ivDrag"
         android:layout_width="24dp"

@@ -22,7 +22,6 @@ class TabOrderActivity : BaseActivity() {
         "merge" to R.string.title_merge,
         "extract" to R.string.title_extract,
         "compress" to R.string.title_compress,
-        "native_compress" to R.string.title_native_compress,
         "audio_compress" to R.string.title_audio_compress,
         "audio_editor" to R.string.title_audio_editor,
         "custom" to R.string.title_custom,

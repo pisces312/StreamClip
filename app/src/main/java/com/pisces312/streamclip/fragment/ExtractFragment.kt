@@ -204,6 +204,7 @@ class ExtractFragment : Fragment() {
 
                 if (result.success) {
                     FileUtils.scanFile(requireContext(), outputFile)
+                    com.pisces312.streamclip.util.ProcessingHistoryStore.recordFile(requireContext(), outputFile, "extract", com.pisces312.streamclip.util.ProcessingHistoryStore.MediaKind.AUDIO)
                     updateOutputStatus(outputFile)
                     Toast.makeText(requireContext(), getString(R.string.extract_complete, outputFile.name), Toast.LENGTH_LONG).show()
                 } else {

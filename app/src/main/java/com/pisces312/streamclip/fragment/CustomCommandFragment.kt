@@ -104,6 +104,10 @@ class CustomCommandFragment : Fragment() {
         val commandType = CommandType.entries[binding.spinnerCommandType.selectedItemPosition]
         val inputPath = parseInputPath(command)
         val outputPath = if (commandType == CommandType.FFMPEG) parseOutputPath(command) else null
+        // Arbitrary commands may have no media output or the parser may return an input path.
+        // Record only a file which was actually created or changed during successful execution.
+        val candidateOutput = outputPath?.let { java.io.File(it) }
+        val outputBefore = candidateOutput?.takeIf { it.isFile }?.let { it.length() to it.lastModified() }
 
         val logDialog = showFfmpegLogDialog("${commandType.displayName}: $command")
 
@@ -190,6 +194,10 @@ class CustomCommandFragment : Fragment() {
                 logDialog.onComplete(result.success)
 
                 if (result.success) {
+                    if (commandType == CommandType.FFMPEG && candidateOutput != null && candidateOutput.isFile &&
+                        (outputBefore == null || outputBefore != (candidateOutput.length() to candidateOutput.lastModified()))) {
+                        com.pisces312.streamclip.util.ProcessingHistoryStore.recordFile(requireContext(), candidateOutput, "custom")
+                    }
                     Toast.makeText(requireContext(), getString(R.string.command_complete), Toast.LENGTH_LONG).show()
                 } else {
                     Toast.makeText(requireContext(), getString(R.string.command_failed, result.error), Toast.LENGTH_LONG).show()

@@ -1,9 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="16dp" android:background="@color/gray_800">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="16dp" android:background="?attr/colorSurface">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp" android:background="@drawable/bg_studio_card">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
             <ImageView android:layout_width="40dp" android:layout_height="40dp" android:src="@drawable/ic_merge" android:importantForAccessibility="no" app:tint="?attr/colorPrimary" android:padding="8dp" android:background="@drawable/bg_studio_card" android:layout_gravity="center_vertical" />
-            <TextView android:id="@+id/tvVideoCount" android:layout_width="0dp" android:layout_height="wrap_content" android:textColor="@color/teal_200" android:text="@string/merge_selected_none" android:textSize="14sp" android:layout_weight="1" android:layout_marginStart="10dp" android:textStyle="bold" />
+            <TextView android:id="@+id/tvVideoCount" android:layout_width="0dp" android:layout_height="wrap_content" android:textColor="?attr/colorSecondary" android:text="@string/merge_selected_none" android:textSize="14sp" android:layout_weight="1" android:layout_marginStart="10dp" android:textStyle="bold" />
         </LinearLayout>
         <com.google.android.material.button.MaterialButton android:id="@+id/btnAddVideo" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/merge_add_video" app:cornerRadius="16dp" android:layout_marginTop="8dp" />
     </LinearLayout>
@@ -14,5 +14,5 @@
     <androidx.recyclerview.widget.RecyclerView android:id="@+id/recyclerView" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="16dp" android:visibility="gone" />
     <com.google.android.material.button.MaterialButton android:id="@+id/btnExecute" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="@string/studio_video_merge" android:enabled="false" app:cornerRadius="16dp" android:minHeight="56dp" />
     <ProgressBar android:id="@+id/progressBar" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:layout_marginTop="16dp" android:visibility="gone" />
-    <TextView android:id="@+id/tvStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:padding="8dp" android:background="@color/gray_700" android:textColor="#AAAAAA" android:textSize="11sp" android:ellipsize="middle" android:singleLine="true" android:visibility="gone" />
+    <TextView android:id="@+id/tvStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:padding="8dp" android:background="?attr/colorSurfaceContainer" android:textColor="?attr/colorOnSurfaceVariant" android:textSize="11sp" android:ellipsize="middle" android:singleLine="true" android:visibility="gone" />
 </LinearLayout>

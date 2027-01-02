@@ -1,0 +1,25 @@
+<resources>
+    <string name="studio_appearance_title">外观</string>
+    <string name="studio_appearance_dynamic">动态取色</string>
+    <string name="studio_appearance_dynamic_desc">使用支持的 Android 12+ 设备系统配色</string>
+    <string name="studio_appearance_dynamic_unavailable">此设备不支持动态取色</string>
+    <string name="studio_appearance_accent">强调色</string>
+    <string name="studio_appearance_indigo">靛蓝</string>
+    <string name="studio_appearance_teal">青绿</string>
+    <string name="studio_appearance_blue">蓝色</string>
+    <string name="studio_appearance_amber">琥珀</string>
+    <string name="studio_appearance_rose">玫瑰</string>
+    <string name="studio_appearance_mode">主题模式</string>
+    <string name="studio_appearance_dark">深色</string>
+    <string name="studio_appearance_soft">柔和</string>
+    <string name="studio_appearance_light">浅色</string>
+    <string name="studio_appearance_style">视觉风格</string>
+    <string name="studio_appearance_studio">新版外观</string>
+    <string name="studio_appearance_classic">经典外观</string>
+    <string name="studio_appearance_classic_desc">经典外观采用更小圆角，保留新版导航。</string>
+    <string name="studio_appearance_pending">外观已保存，下次启动应用时生效。</string>
+    <string name="studio_appearance_apply_title">应用新外观？</string>
+    <string name="studio_appearance_apply_message">立即应用会重新打开页面，未保存的文件选择和编辑设置可能会丢失。也可选择下次启动应用时生效。</string>
+    <string name="studio_appearance_apply_now">立即应用</string>
+    <string name="studio_appearance_apply_later">下次启动</string>
+</resources>

@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="studioCardRadius" format="dimension" />
+    <style name="Theme.StreamClip.Soft" parent="Theme.StreamClip">
+        <item name="colorSurface">#252730</item>
+        <item name="colorSurfaceContainer">#30333E</item>
+        <item name="colorSurfaceContainerLow">#292C35</item>
+        <item name="colorSurfaceContainerHigh">#393D49</item>
+        <item name="colorSurfaceContainerHighest">#444856</item>
+        <item name="colorSurfaceContainerLowest">#20222A</item>
+        <item name="colorOnSurface">#F1F2F8</item>
+        <item name="colorOnSurfaceVariant">#BBC2D0</item>
+        <item name="colorOutline">#545B6B</item>
+        <item name="android:windowBackground">?attr/colorSurface</item>
+    </style>
+    <style name="Theme.StreamClip.Light" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorSurface">#F7F8FD</item>
+        <item name="colorSurfaceContainer">#FFFFFF</item>
+        <item name="colorSurfaceContainerLow">#F1F3FA</item>
+        <item name="colorSurfaceContainerHigh">#E8EBF5</item>
+        <item name="colorSurfaceContainerHighest">#DFE4F1</item>
+        <item name="colorSurfaceContainerLowest">#FFFFFF</item>
+        <item name="colorOnSurface">#1C2230</item>
+        <item name="colorOnSurfaceVariant">#515C70</item>
+        <item name="colorOutline">#ADB5C4</item>
+        <item name="android:windowBackground">?attr/colorSurface</item>
+        <item name="android:statusBarColor">?attr/colorSurface</item>
+        <item name="android:navigationBarColor">?attr/colorSurface</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="studioCardRadius">16dp</item>
+    </style>
+    <style name="Overlay.StreamClip.IndigoDark" parent="">
+        <item name="colorPrimary">#8B9DFF</item>
+        <item name="colorOnPrimary">#111420</item>
+        <item name="colorPrimaryContainer">#2B3358</item>
+        <item name="colorOnPrimaryContainer">#DFE4FF</item>
+        <item name="colorSecondary">#5EEAD4</item>
+        <item name="colorOnSecondary">#003731</item>
+        <item name="colorSecondaryContainer">#154D47</item>
+        <item name="colorOnSecondaryContainer">#A4F5E8</item>
+    </style>
+    <style name="Overlay.StreamClip.IndigoLight" parent="">
+        <item name="colorPrimary">#4355B9</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#DFE4FF</item>
+        <item name="colorOnPrimaryContainer">#18266C</item>
+        <item name="colorSecondary">#006B60</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorSecondaryContainer">#B0F2E5</item>
+        <item name="colorOnSecondaryContainer">#00483E</item>
+    </style>
+    <style name="Overlay.StreamClip.TealDark" parent="">
+        <item name="colorPrimary">#5EEAD4</item>
+        <item name="colorOnPrimary">#003731</item>
+        <item name="colorPrimaryContainer">#154D47</item>
+        <item name="colorOnPrimaryContainer">#A4F5E8</item>
+        <item name="colorSecondary">#5EEAD4</item>
+        <item name="colorOnSecondary">#003731</item>
+        <item name="colorSecondaryContainer">#154D47</item>
+        <item name="colorOnSecondaryContainer">#A4F5E8</item>
+    </style>
+    <style name="Overlay.StreamClip.TealLight" parent="">
+        <item name="colorPrimary">#006B60</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#B0F2E5</item>
+        <item name="colorOnPrimaryContainer">#00483E</item>
+        <item name="colorSecondary">#006B60</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorSecondaryContainer">#B0F2E5</item>
+        <item name="colorOnSecondaryContainer">#00483E</item>
+    </style>
+    <style name="Overlay.StreamClip.BlueDark" parent="">
+        <item name="colorPrimary">#8CCBFF</item>
+        <item name="colorOnPrimary">#003351</item>
+        <item name="colorPrimaryContainer">#17496A</item>
+        <item name="colorOnPrimaryContainer">#C9E8FF</item>
+        <item name="colorSecondary">#5EEAD4</item>
+        <item name="colorOnSecondary">#003731</item>
+        <item name="colorSecondaryContainer">#154D47</item>
+        <item name="colorOnSecondaryContainer">#A4F5E8</item>
+    </style>
+    <style name="Overlay.StreamClip.BlueLight" parent="">
+        <item name="colorPrimary">#006294</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#C9E8FF</item>
+        <item name="colorOnPrimaryContainer">#003651</item>
+        <item name="colorSecondary">#006B60</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorSecondaryContainer">#B0F2E5</item>
+        <item name="colorOnSecondaryContainer">#00483E</item>
+    </style>
+    <style name="Overlay.StreamClip.AmberDark" parent="">
+        <item name="colorPrimary">#F8BC59</item>
+        <item name="colorOnPrimary">#402C06</item>
+        <item name="colorPrimaryContainer">#593B12</item>
+        <item name="colorOnPrimaryContainer">#FFE1AB</item>
+        <item name="colorSecondary">#5EEAD4</item>
+        <item name="colorOnSecondary">#003731</item>
+        <item name="colorSecondaryContainer">#154D47</item>
+        <item name="colorOnSecondaryContainer">#A4F5E8</item>
+    </style>
+    <style name="Overlay.StreamClip.AmberLight" parent="">
+        <item name="colorPrimary">#805400</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#FFE0A8</item>
+        <item name="colorOnPrimaryContainer">#432B00</item>
+        <item name="colorSecondary">#006B60</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorSecondaryContainer">#B0F2E5</item>
+        <item name="colorOnSecondaryContainer">#00483E</item>
+    </style>
+    <style name="Overlay.StreamClip.RoseDark" parent="">
+        <item name="colorPrimary">#FF9DBB</item>
+        <item name="colorOnPrimary">#54162E</item>
+        <item name="colorPrimaryContainer">#642840</item>
+        <item name="colorOnPrimaryContainer">#FFD9E4</item>
+        <item name="colorSecondary">#5EEAD4</item>
+        <item name="colorOnSecondary">#003731</item>
+        <item name="colorSecondaryContainer">#154D47</item>
+        <item name="colorOnSecondaryContainer">#A4F5E8</item>
+    </style>
+    <style name="Overlay.StreamClip.RoseLight" parent="">
+        <item name="colorPrimary">#A53861</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#FFD8E4</item>
+        <item name="colorOnPrimaryContainer">#5F1234</item>
+        <item name="colorSecondary">#006B60</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorSecondaryContainer">#B0F2E5</item>
+        <item name="colorOnSecondaryContainer">#00483E</item>
+    </style>
+    <style name="ShapeAppearance.StreamClip.Classic" parent="">
+        <item name="cornerSize">6dp</item>
+    </style>
+    <style name="Overlay.StreamClip.Classic" parent="">
+        <item name="studioCardRadius">6dp</item>
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.StreamClip.Classic</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.StreamClip.Classic</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.StreamClip.Classic</item>
+    </style>
+</resources>

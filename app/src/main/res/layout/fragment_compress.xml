@@ -1,5 +1,50 @@
-<?xml version='1.0' encoding='UTF-8'?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <!-- Native is experimental and the selector is revealed only in debug builds. -->
+    <com.google.android.material.button.MaterialButtonToggleGroup
+        android:id="@+id/compressEngineSelector"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="8dp"
+        android:saveEnabled="false"
+        android:visibility="gone"
+        app:singleSelection="true"
+        app:selectionRequired="true">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCompressFfmpeg"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minHeight="48dp"
+            android:text="@string/studio_video_engine_ffmpeg"
+            android:saveEnabled="false"/>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCompressNative"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minHeight="48dp"
+            android:text="@string/studio_video_engine_native"
+            android:saveEnabled="false"/>
+    </com.google.android.material.button.MaterialButtonToggleGroup>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+    <ScrollView android:id="@+id/ffmpegCompressPanel" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:fillViewport="true">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp" android:background="@drawable/bg_studio_card">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
@@ -15,7 +60,7 @@
                 <com.google.android.material.button.MaterialButton android:layout_width="0dp" android:layout_height="wrap_content" android:id="@+id/btnStudioDetails" android:text="@string/studio_video_details" app:cornerRadius="12dp" android:minHeight="48dp" style="?attr/materialButtonOutlinedStyle" android:visibility="gone" android:layout_marginTop="0dp" android:layout_weight="1" android:layout_marginStart="6dp"/>
             </LinearLayout>
         </LinearLayout>
-        <com.google.android.material.card.MaterialCardView android:id="@+id/cardOriginalInfo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:visibility="gone" app:cardElevation="0dp" app:cardCornerRadius="16dp" app:cardBackgroundColor="@color/gray_700" style="?attr/materialCardViewOutlinedStyle">
+        <com.google.android.material.card.MaterialCardView android:id="@+id/cardOriginalInfo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:visibility="gone" app:cardElevation="0dp" app:cardCornerRadius="16dp" app:cardBackgroundColor="?attr/colorSurfaceContainer" style="?attr/materialCardViewOutlinedStyle">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp">
                 <TextView android:id="@+id/tvOriginalInfoTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/original_video_info" android:textStyle="bold" android:textSize="13sp"/>
                 <TextView android:id="@+id/tvOriginalInfo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textSize="12sp" android:textIsSelectable="true"/>
@@ -27,7 +72,7 @@
         </com.google.android.material.card.MaterialCardView>
         <androidx.recyclerview.widget.RecyclerView android:id="@+id/recyclerSelectedVideos" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:maxHeight="200dp" android:visibility="gone"/>
         <TextView android:id="@+id/tvBatchStatus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textSize="12sp" android:visibility="gone"/>
-        <com.google.android.material.tabs.TabLayout android:id="@+id/tabLayout" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="16dp" android:background="@drawable/bg_studio_card" app:tabMode="fixed" app:tabGravity="fill" app:tabIndicatorColor="@android:color/transparent" app:tabSelectedTextColor="@color/studio_on_primary_container" app:tabTextColor="?attr/colorOnSurfaceVariant" app:tabBackground="@drawable/bg_studio_tab" app:tabIndicatorHeight="0dp" app:tabTextAppearance="@style/StudioTabText" app:tabSelectedTextAppearance="@style/StudioTabText">
+        <com.google.android.material.tabs.TabLayout android:id="@+id/tabLayout" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="16dp" android:background="@drawable/bg_studio_card" app:tabMode="fixed" app:tabGravity="fill" app:tabIndicatorColor="@android:color/transparent" app:tabSelectedTextColor="?attr/colorOnPrimaryContainer" app:tabTextColor="?attr/colorOnSurfaceVariant" app:tabBackground="@drawable/bg_studio_tab" app:tabIndicatorHeight="0dp" app:tabTextAppearance="@style/StudioTabText" app:tabSelectedTextAppearance="@style/StudioTabText">
             <com.google.android.material.tabs.TabItem android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/compress_tab_hw"/>
             <com.google.android.material.tabs.TabItem android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/compress_tab_sw"/>
         </com.google.android.material.tabs.TabLayout>
@@ -174,7 +219,7 @@
         <com.google.android.material.button.MaterialButton android:id="@+id/btnCompress" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/studio_video_compress" app:cornerRadius="16dp" android:minHeight="56dp"/>
         <ProgressBar android:id="@+id/progressBar" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:visibility="gone"/>
         <TextView android:id="@+id/tvProgress" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:visibility="gone" android:textSize="12sp"/>
-        <com.google.android.material.card.MaterialCardView android:id="@+id/cardOutputInfo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:visibility="gone" app:cardElevation="0dp" app:cardCornerRadius="16dp" app:cardBackgroundColor="@color/gray_700" style="?attr/materialCardViewOutlinedStyle">
+        <com.google.android.material.card.MaterialCardView android:id="@+id/cardOutputInfo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:visibility="gone" app:cardElevation="0dp" app:cardCornerRadius="16dp" app:cardBackgroundColor="?attr/colorSurfaceContainer" style="?attr/materialCardViewOutlinedStyle">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp">
                 <TextView android:id="@+id/tvOutputInfoTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/output_video_info" android:textStyle="bold" android:textSize="13sp"/>
                 <TextView android:id="@+id/tvOutputInfo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textSize="12sp" android:textIsSelectable="true"/>
@@ -185,4 +230,12 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
-</ScrollView>
+    </ScrollView>
+
+        <androidx.fragment.app.FragmentContainerView
+            android:id="@+id/nativeCompressContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone"/>
+    </FrameLayout>
+</LinearLayout>

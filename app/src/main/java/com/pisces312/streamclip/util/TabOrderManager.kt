@@ -2,7 +2,6 @@ package com.pisces312.streamclip.util
 
 import android.content.Context
 import android.content.SharedPreferences
-import com.pisces312.streamclip.BuildConfig
 import com.pisces312.streamclip.R
 
 object TabOrderManager {
@@ -11,11 +10,7 @@ object TabOrderManager {
 
     // Master list of all tabs. New tabs are appended to the end by default.
     // When adding a new tab, also update: TAB_ICONS, MainPagerAdapter, MainActivity, TabOrderActivity.
-    val DEFAULT_ORDER = if (BuildConfig.DEBUG) {
-        listOf("settings", "trim", "merge", "extract", "compress", "native_compress", "audio_compress", "audio_editor", "custom", "metadata")
-    } else {
-        listOf("settings", "trim", "merge", "extract", "compress", "audio_compress", "audio_editor", "custom", "metadata")
-    }
+    val DEFAULT_ORDER = listOf("settings", "trim", "merge", "extract", "compress", "audio_compress", "audio_editor", "custom", "metadata")
 
     val TAB_ICONS = mapOf(
         "trim" to R.drawable.ic_video,
@@ -23,7 +18,6 @@ object TabOrderManager {
         "merge" to R.drawable.ic_merge,
         "extract" to R.drawable.ic_extract,
         "compress" to R.drawable.ic_compress,
-        "native_compress" to R.drawable.ic_compress,
         "audio_compress" to R.drawable.ic_compress,
         "audio_editor" to R.drawable.ic_audio_wave,
         "custom" to R.drawable.ic_terminal,

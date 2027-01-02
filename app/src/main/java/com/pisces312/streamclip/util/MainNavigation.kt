@@ -13,7 +13,9 @@ object MainNavigation {
     }
 
     fun groupedOrder(order: List<String>): List<String> =
-        Workspace.entries.flatMap { group -> order.filter { workspace(it) == group } }
+        Workspace.entries.flatMap { group ->
+            order.filter { it != "native_compress" && workspace(it) == group }.distinct()
+        }
 
     fun tabs(order: List<String>, group: Workspace): List<String> =
         order.filter { workspace(it) == group }

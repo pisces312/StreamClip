@@ -70,7 +70,10 @@ class AudioCompressFragment : Fragment() {
         setupSpinners()
         setupButtons()
         setupHelpButtons()
+        arguments?.getString(ARG_HISTORY_URI)?.let { handleVideoSelected(Uri.parse(it)) }
     }
+
+    companion object { const val ARG_HISTORY_URI = "history_audio_uri" }
 
     private fun setupSpinners() {
         // Audio Encoder
@@ -373,6 +376,7 @@ class AudioCompressFragment : Fragment() {
                 if (result.success) {
                     val outFileName = outPath.substring(outPath.lastIndexOf('/') + 1)
                     FileUtils.scanFile(requireContext(), java.io.File(outPath))
+                    com.pisces312.streamclip.util.ProcessingHistoryStore.recordFile(requireContext(), java.io.File(outPath), "audio_compress")
                     val shootingDate = originalMediaInfo?.creationTime.orEmpty()
                     if (shootingDate.isNotEmpty()) {
                         FileUtils.applyShootingDate(outPath, shootingDate)

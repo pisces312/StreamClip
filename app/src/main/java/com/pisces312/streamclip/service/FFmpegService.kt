@@ -47,6 +47,9 @@ object FFmpegService {
     private val activeSessions =
         java.util.concurrent.ConcurrentHashMap<Long, Long>()
 
+    /** Read-only guard against restarting the UI during active processing. */
+    fun hasActiveSessions(): Boolean = activeSessions.isNotEmpty()
+
     fun cancelCurrentSession() {
         val latest = activeSessions.entries.maxByOrNull { it.value }
         if (latest != null) {

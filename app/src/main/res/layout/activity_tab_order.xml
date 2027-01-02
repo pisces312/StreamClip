@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/gray_800"
+    android:background="?attr/colorSurface"
     android:fitsSystemWindows="true" >
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"
@@ -16,7 +16,7 @@
         android:layout_height="wrap_content"
         android:padding="16dp"
         android:text="@string/tab_order_hint"
-        android:textColor="@color/gray_400"
+        android:textColor="?attr/colorOnSurface"
         android:textSize="14sp" />
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerView"

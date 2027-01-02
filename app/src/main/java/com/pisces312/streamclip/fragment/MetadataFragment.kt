@@ -206,6 +206,7 @@ class MetadataFragment : Fragment() {
 
                 if (result.success) {
                     FileUtils.scanFile(requireContext(), File(outputPath))
+                    com.pisces312.streamclip.util.ProcessingHistoryStore.recordFile(requireContext(), File(outputPath), "metadata")
                     Toast.makeText(
                         requireContext(),
                         getString(R.string.metadata_remove_cover_success, outputPath),
@@ -261,6 +262,7 @@ class MetadataFragment : Fragment() {
 
                 if (result.success) {
                     FileUtils.scanFile(requireContext(), File(outputPath))
+                    com.pisces312.streamclip.util.ProcessingHistoryStore.recordFile(requireContext(), File(outputPath), "metadata")
                     Toast.makeText(
                         requireContext(),
                         getString(R.string.metadata_save_success, outputPath),

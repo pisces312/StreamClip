@@ -816,9 +816,13 @@ class AudioEditorActivity : BaseActivity(), WaveformView.WaveformListener {
                 }
 
                 if (result.success) {
-                    contentResolver.openOutputStream(outputFile.uri)?.use { out ->
+                    val written = contentResolver.openOutputStream(outputFile.uri)?.use { out ->
                         tempOutput.inputStream().use { it.copyTo(out) }
-                    }
+                    } ?: throw java.io.IOException("Cannot open output document")
+                    com.pisces312.streamclip.util.ProcessingHistoryStore.recordUri(
+                        this@AudioEditorActivity, outputFile.uri, outputFileName, "audio_edit", written,
+                        com.pisces312.streamclip.util.ProcessingHistoryStore.MediaKind.AUDIO
+                    )
                     tempOutput.delete()
                     LogCollector.i(TAG, "performExport: success -> $outputFileName (${result.durationMs}ms)")
 
