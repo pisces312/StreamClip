@@ -52,7 +52,7 @@ class EngineSmokeInstrumentation : Instrumentation() {
         }
         checkStep("actual engine version") {
             val version = FFmpegKitConfig.getFFmpegVersion().orEmpty()
-            check(if (BuildConfig.FFMPEG_KIT_LOCAL_91) Regex("9\\.1(?:\\.|$)").containsMatchIn(version) else version.contains("9.0.2")) { version }
+            check(Regex("9\\.1(?:\\.|$)").containsMatchIn(version)) { version }
         }
         checkStep("synthetic source + FFprobe") {
             exec("-f lavfi -i testsrc2=size=320x240:rate=15 -f lavfi -i sine=frequency=440:sample_rate=44100 -t 4 -c:v mpeg4 -g 15 -c:a aac " + path("source.mp4"))
@@ -89,7 +89,7 @@ class EngineSmokeInstrumentation : Instrumentation() {
             val info = probe("hw.mp4")
             check(info.contains("\"codec_name\": \"h264\"")) { "MediaCodec produced no H.264 stream, bytes=" + File(work, "hw.mp4").length() }
         }
-        checkStep("cancel queued native session", optional = !BuildConfig.FFMPEG_KIT_LOCAL_91) {
+        checkStep("cancel queued native session") {
             val executor = Executors.newSingleThreadExecutor()
             val gate = CountDownLatch(1)
             val done = CountDownLatch(1)

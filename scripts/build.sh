@@ -3,7 +3,7 @@
 # Usage: ./build.sh [debug|release] [arm64] [apache|gpl] [--no-minify]
 #   (default: release apache arm64; only arm64 supported)
 #   flavor:
-#     apache (默认) — 仅 MediaCodec 硬编码，源码 Apache-2.0 + LGPL 版 ffmpeg-kit-next 9.0.3
+#     apache (默认) — 仅 MediaCodec 硬编码，源码 Apache-2.0 + LGPL 版 ffmpeg-kit-next 9.1.0-lgpl
 #     gpl           — 软硬编（x264/x265），整包按 GPL-3.0 分发（versionName 带 -gpl 后缀）
 #
 # Examples:
